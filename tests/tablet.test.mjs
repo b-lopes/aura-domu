@@ -29,7 +29,7 @@ test('karty „Teraz”: domyślnie jak w `overview`, pozostałe można włączy
   assert.equal(shown(card().c), 'lights,climate,energy,security,covers');
   const {c} = card({overview:['security','lights','nieznana','security']});
   assert.equal(shown(c), 'security,lights');
-  assert.equal(c.homeCards().length, 7);
+  assert.equal(c.homeCards().length, 8);
   c.editCards('card-toggle','energy');
   assert.equal(shown(c), 'security,lights,energy');
 });
@@ -37,7 +37,7 @@ test('karty „Teraz”: domyślnie jak w `overview`, pozostałe można włączy
 test('kolejność i ukrywanie kart zapisują się na tym ekranie, skrajne przesunięcia nic nie robią', () => {
   const {c, storage} = card();
   c.editCards('card-up','lights');
-  c.editCards('card-down','calendar');
+  c.editCards('card-down','vacuum');
   c.editCards('card-up','nieznana');
   assert.equal(storage.has('aura-domu:cards'), false);
   c.editCards('card-down','lights');
@@ -164,4 +164,12 @@ test('roleta bez odczytu (stan unknown) ma aktywne przyciski; niedostępna nie',
   assert.doesNotMatch(c.blindTile({entity:'cover.x'}), /data-cmd="open_cover"[^>]*disabled/);
   c._rowStub = mk('unavailable');
   assert.match(c.blindTile({entity:'cover.x'}), /data-cmd="open_cover"[^>]*disabled/);
+});
+
+test('karta odkurzacza na Domu: wyłączona domyślnie, bateria z czujnika urządzenia', () => {
+  const {c} = card();
+  assert.equal(c.homeCards().find(x=>x.key === 'vacuum').on, false);
+  c._hass = {states:{'sensor.robo_battery_level':{state:'87',attributes:{}}},entities:{'vacuum.robo':{device_id:'d1'},'sensor.robo_battery_level':{device_id:'d1'}}};
+  assert.equal(c.vacuumBattery({id:'vacuum.robo',attrs:{}}), 87);
+  assert.equal(c.vacuumBattery({id:'vacuum.robo',attrs:{battery_level:40}}), 40);
 });
