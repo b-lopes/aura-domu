@@ -5530,7 +5530,8 @@ class AuraDomu extends HTMLElement {
       } else {
         const t = Date.parse(raw.start?.dateTime), te = Date.parse(raw.end?.dateTime || raw.start?.dateTime);
         if (!Number.isFinite(t)) continue;
-        first = this.dayKey(t); last = Number.isFinite(te) && te > t ? this.dayKey(te - 1) : first;
+        // wydarzenie z godziną tylko w dniu, w którym się zaczyna (mecz do 00:30 nie trafia na następny dzień)
+        first = last = this.dayKey(t);
         ev = {...raw,allDay,t,te:Number.isFinite(te) ? te : t,k:first};
       }
       ev.last = last;

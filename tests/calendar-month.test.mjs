@@ -38,7 +38,7 @@ test('month grid covers whole weeks and follows the week start', () => {
   assert.deepEqual([card.calGrid('2027-02')[0], card.calGrid('2027-02').length], ['2027-02-01', 28]);
 });
 
-test('month view spreads multi-day events over each day, all-day first', () => {
+test('month view spreads multi-day all-day events, timed events only on their start day', () => {
   const {AuraDomu} = loadCard();
   const events = [
     {summary:'Trip', start:{date:'2026-12-10'}, end:{date:'2026-12-13'}, cal, ci:0},
@@ -53,9 +53,9 @@ test('month view spreads multi-day events over each day, all-day first', () => {
   assert.deepEqual(titles('2026-12-11'), ['Trip','Dinner']);
   assert.deepEqual(titles('2026-12-12'), ['Trip']);
   assert.deepEqual(titles('2026-12-13'), []);
-  // wydarzenie przez północ pojawia się w obu dniach, a kończące się o północy tylko w swoim
+  // wydarzenie z godziną tylko w dniu startu, także gdy kończy się po północy
   assert.deepEqual(titles('2026-12-14'), ['Night shift']);
-  assert.deepEqual(titles('2026-12-15'), ['Night shift']);
+  assert.deepEqual(titles('2026-12-15'), []);
   assert.deepEqual(titles('2026-12-16'), ['Ends at midnight']);
   assert.deepEqual(titles('2026-12-17'), []);
 });
@@ -190,7 +190,7 @@ test('multi-day events become one bar per week, split at the week edge', () => {
   assert.match(html, /class="cal-week" style="--lanes:1"/);
   // wydarzenie z godziną przez północ nie jest paskiem: etykieta w obu dniach
   assert.equal(spans.length, 3);
-  assert.equal((html.match(/class="cal-chip"[^>]*>[^<]*Night shift/g) || []).length, 2);
+  assert.equal((html.match(/class="cal-chip"[^>]*>[^<]*Night shift/g) || []).length, 1);
 });
 
 test('home calendar card: off by default, shows next events, empty state', () => {
