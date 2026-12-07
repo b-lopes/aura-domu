@@ -83,6 +83,8 @@ button svg{flex:none}
 .connection[data-offline] .led{background:var(--symbol)}
 .theme{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;color:var(--muted)}
 .theme svg{width:17px;height:17px}
+/* motyw wybiera się w Ustawieniach → Ten ekran; przycisk w rogu tylko dublował ten wybór */
+.top-right>.theme{display:none}
 .quiet{border-radius:999px;padding:7px 13px;min-height:34px;font-size:12px;color:var(--ink);white-space:nowrap}
 .quiet:hover,.theme:hover{color:var(--accent)}
 .reset{color:var(--muted);padding:8px 12px;border-radius:999px}
