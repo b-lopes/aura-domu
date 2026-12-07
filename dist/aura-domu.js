@@ -738,6 +738,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .cal-more{font-size:11px;color:var(--muted);padding-left:6px}
 .cal-dots{display:none;gap:3px;flex-wrap:wrap;padding-left:4px}.cal-dots i{width:6px;height:6px;border-radius:50%;background:var(--c)}
 .cal-day{margin-top:18px}
+.cal-next{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:clamp(20px,2.2vw,26px);font-weight:450;letter-spacing:-.03em;line-height:1.15}.cal-when{margin-top:-4px;font-size:17px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}.tile.active .cal-when{color:var(--accent)}
 .cal-home > div > span{display:flex;align-items:center;gap:7px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cal-home .cal-dot{width:7px;height:7px;box-shadow:none}
 .tile[data-card="calendar"] .tile-art{width:112px;opacity:.38}
 @media(max-width:700px){.cal-month,.cal-head,.cal-week{gap:4px}.cal-spans{inset:26px 0 auto;column-gap:4px;grid-auto-rows:4px;row-gap:2px}.cal-span{font-size:0;padding:0;line-height:4px;border-left-width:0}.cal-week .cal-cell > .cal-num{margin-bottom:calc(var(--lanes,0) * 6px)}.cal-cell{min-height:54px;padding:5px 3px;border-radius:11px}.cal-chip,.cal-more{display:none}.cal-dots{display:flex}.cal-nav h2{min-width:0;font-size:16px}}
@@ -5375,7 +5376,7 @@ class AuraDomu extends HTMLElement {
     // na górze najbliższe wydarzenie z godziną; całodniowe tylko gdy nie ma innych
     const first = next.find(ev=>!ev.allDay) || next[0], rest = next.filter(ev=>ev !== first), hidden = this.hideCalendarDetails();
     const rows = rest.slice(0,2).map(ev=>`<div><span>${hidden ? '' : `<i class="cal-dot" style="--c:${this.calColor(ev)}"></i>`}${escapeHTML(ev.summary || '—')}</span><b>${escapeHTML(when(ev))}</b></div>`).join('');
-    const body = `<span class="value">${escapeHTML(when(first))}</span><small>${escapeHTML(first.summary || '—')}</small>${rows ? `<div class="device-rows cal-home">${rows}</div>` : ''}`;
+    const body = `<span class="cal-next">${escapeHTML(first.summary || '—')}</span><span class="cal-when">${escapeHTML(when(first))}</span>${rows ? `<div class="device-rows cal-home">${rows}</div>` : ''}`;
     const soon = !first.allDay && this.dayDiff(first.k) === 0 && first.t - now < 3600e3;
     return this.card('calendar',soon,body,rows ? '' : art,true);
   }
