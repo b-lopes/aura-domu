@@ -904,7 +904,9 @@
     "Brak wydarzeń tego dnia.": "Inga händelser den här dagen.",
     "+{n} więcej": "+{n} till",
     "Pokazywane kalendarze": "Kalendrar som visas",
-    "Wybór zapisuje się na koncie Home Assistant i działa na wszystkich urządzeniach.": "Valet sparas i ditt Home Assistant-konto och gäller på alla dina enheter."
+    "Wybór zapisuje się na koncie Home Assistant i działa na wszystkich urządzeniach.": "Valet sparas i ditt Home Assistant-konto och gäller på alla dina enheter.",
+    "Tytuły zakładek": "Sidrubriker",
+    "Pokazane": "Visas"
   },
   "countries": {
     "Australia": "Australien",

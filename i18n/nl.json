@@ -930,6 +930,8 @@
     "Brak wydarzeń tego dnia.": "Geen afspraken op deze dag.",
     "+{n} więcej": "+{n} meer",
     "Pokazywane kalendarze": "Getoonde agenda's",
-    "Wybór zapisuje się na koncie Home Assistant i działa na wszystkich urządzeniach.": "De keuze wordt opgeslagen in je Home Assistant-account en geldt op al je apparaten."
+    "Wybór zapisuje się na koncie Home Assistant i działa na wszystkich urządzeniach.": "De keuze wordt opgeslagen in je Home Assistant-account en geldt op al je apparaten.",
+    "Tytuły zakładek": "Paginatitels",
+    "Pokazane": "Getoond"
   }
 }

@@ -931,7 +931,9 @@
     "Brak wydarzeń tego dnia.": "Niciun eveniment în această zi.",
     "+{n} więcej": "+{n} în plus",
     "Pokazywane kalendarze": "Calendare afișate",
-    "Wybór zapisuje się na koncie Home Assistant i działa na wszystkich urządzeniach.": "Alegerea se salvează în contul Home Assistant și se aplică pe toate dispozitivele."
+    "Wybór zapisuje się na koncie Home Assistant i działa na wszystkich urządzeniach.": "Alegerea se salvează în contul Home Assistant și se aplică pe toate dispozitivele.",
+    "Tytuły zakładek": "Titlurile paginilor",
+    "Pokazane": "Afișate"
   },
   "Wszystkie światła zgaszone": "Toate luminile sunt stinse",
   "Średnia temperatura": "Temperatură medie",

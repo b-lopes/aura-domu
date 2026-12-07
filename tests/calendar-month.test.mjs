@@ -80,13 +80,13 @@ test('month view renders the grid, the overflow and the selected day', () => {
   assert.match(html, /style="--c:#5b8def">Holiday</);
   // wybrany dzień: pełna lista pięciu spotkań pod siatką
   assert.match(html, /data-val="2026-12-21" aria-pressed="true"/);
-  const day = html.slice(html.indexOf('class="cal-day"'));
+  const day = html.slice(html.indexOf('class="cal-day top"'), html.indexOf('class="cal-month"'));
   assert.equal((day.match(/class="bin-row cal-row/g) || []).length, 5);
   assert.match(day, /Meeting 5/);
 
   card.calDaySel = '2026-12-22';
   card.renderCalendar();
-  assert.match(html.slice(html.indexOf('class="cal-day"')), /Brak wydarzeń tego dnia\./);
+  assert.match(html.slice(html.indexOf('class="cal-day top"'), html.indexOf('class="cal-month"')), /Brak wydarzeń tego dnia\./);
 });
 
 test('the view switch is remembered on this screen and month arrows move the grid', () => {
@@ -223,4 +223,15 @@ test('home calendar card: off by default, shows next events, empty state', () =>
   assert.match(card.calHomeCard(), /cal-next">Day off</);
   card.calEventsSorted = () => [];
   assert.match(card.calHomeCard(), /No upcoming events|Brak kolejnych/);
+});
+
+test('month view puts the selected day above the grid; page titles can be hidden', () => {
+  const {AuraDomu} = loadCard();
+  const card = monthCard(AuraDomu, []);
+  const html = card.calMonthHTML(false,'<div class="cal-bar"></div>');
+  assert.ok(html.indexOf('cal-day top') < html.indexOf('cal-bar'));
+  assert.ok(html.indexOf('cal-bar') < html.indexOf('cal-month'));
+  assert.equal(card.titlesMode(), 'shown');
+  card.config = {page_titles:false};
+  assert.equal(card.titlesMode(), 'hidden');
 });

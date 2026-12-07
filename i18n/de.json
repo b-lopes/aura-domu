@@ -930,7 +930,9 @@
     "Brak wydarzeń tego dnia.": "Keine Termine an diesem Tag.",
     "+{n} więcej": "+{n} weitere",
     "Pokazywane kalendarze": "Angezeigte Kalender",
-    "Wybór zapisuje się na koncie Home Assistant i działa na wszystkich urządzeniach.": "Die Auswahl wird in deinem Home-Assistant-Konto gespeichert und gilt auf allen Geräten."
+    "Wybór zapisuje się na koncie Home Assistant i działa na wszystkich urządzeniach.": "Die Auswahl wird in deinem Home-Assistant-Konto gespeichert und gilt auf allen Geräten.",
+    "Tytuły zakładek": "Seitentitel",
+    "Pokazane": "Angezeigt"
   },
   "Wszystkie światła zgaszone": "Alle Lichter aus",
   "Średnia temperatura": "Durchschnittstemperatur",

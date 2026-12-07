@@ -912,6 +912,8 @@
     "Brak wydarzeń tego dnia.": "No events on this day.",
     "+{n} więcej": "+{n} more",
     "Pokazywane kalendarze": "Calendars shown",
-    "Wybór zapisuje się na koncie Home Assistant i działa na wszystkich urządzeniach.": "Your choice is saved to your Home Assistant account and applies on all your devices."
+    "Wybór zapisuje się na koncie Home Assistant i działa na wszystkich urządzeniach.": "Your choice is saved to your Home Assistant account and applies on all your devices.",
+    "Tytuły zakładek": "",
+    "Pokazane": ""
   }
 }

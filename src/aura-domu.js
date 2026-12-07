@@ -885,6 +885,13 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 /* Rozmiar ilustracji jest ustawieniem widoku na tym urządzeniu. */
 .page-hero-head{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .page-hero-head .page-title{min-width:0}
+[data-titles="hidden"] .inner:not(#room) > .page-title,[data-titles="hidden"] .page-hero-head .page-title{display:none}
+[data-titles="hidden"] .page-hero-head{height:0;margin:0}
+[data-titles="hidden"] .page-hero-tools{position:absolute;top:14px;right:14px}
+[data-titles="hidden"] .inner{padding-top:4px}
+[data-titles="hidden"] #security .sec-tools{position:static;display:flex;justify-content:flex-end;margin:0 0 10px}
+#calendar[data-cal-view="month"] :is(.page-scene,.page-hero-tools){display:none}
+#calendar[data-cal-view="month"] .cal-day.top{margin:0 0 18px}
 .page-hero-tools{position:relative;flex:none}
 .inner:not(:has(.sizeable-hero)) .page-hero-tools{display:none}
 .page-hero-tools summary{display:grid;place-items:center;width:40px;height:40px;padding:0;cursor:pointer;list-style:none}
@@ -1053,7 +1060,7 @@ const EN = {
   'Nic nie gra':'Nothing playing',
   'Gra: {n}':'Playing: {n}',
   'Następne wydarzenie':'Next event',
-  'Brak kolejnych wydarzeń':'No upcoming events',
+  'Brak kolejnych wydarzeń':'No upcoming events','Tytuły zakładek':'Page titles','Pokazane':'Shown',
   'Najbliższy odbiór':'Next collection',
   'Brak nadchodzących odbiorów':'No upcoming collections',
   'Wygląd Aury':'Aura appearance',
@@ -1937,6 +1944,12 @@ class AuraDomu extends HTMLElement {
     return ['top','side','bottom'].includes(v) ? v : ['side','bottom'].includes(this.config?.nav) ? this.config.nav : 'top';
   }
   // wielkość górnej części Domu: auto = zmniejsza się, żeby karty „Teraz” zmieściły się na niskim, szerokim ekranie
+  // tytuły zakładek („Kalendarz”, „Klimat”…): zakładka i tak jest zaznaczona w menu, więc można je schować
+  titlesMode() {
+    let v = null;
+    try { v = localStorage.getItem('aura-domu:titles'); } catch {}
+    return v === 'shown' || v === 'hidden' ? v : this.config?.page_titles === false ? 'hidden' : 'shown';
+  }
   headerMode() {
     let v = null;
     try { v = localStorage.getItem('aura-domu:header'); } catch {}
@@ -1973,6 +1986,7 @@ class AuraDomu extends HTMLElement {
   applyScreen() {
     const z = this.screenScale();
     this.root.dataset.header = this.headerMode();
+    this.root.dataset.titles = this.titlesMode();
     if (z === this.zoomNow) return;
     this.zoomNow = z;
     if (z === 1) this.root.style.removeProperty('--aura-zoom'); else this.root.style.setProperty('--aura-zoom',String(z));
@@ -5586,9 +5600,9 @@ class AuraDomu extends HTMLElement {
     }
     return `<div class="cal-bar"><div class="modes" role="group" aria-label="${escapeHTML(T('Widok kalendarza'))}">${opt('list','Lista')}${opt('month','Miesiąc')}</div>${nav}</div>`;
   }
-  calMonthHTML(hidden) {
+  calMonthHTML(hidden,bar = '') {
     const mk = this.calMonth(), days = this.calMonthDays(mk);
-    if (!days) return `<p class="empty">${escapeHTML(T('Wczytuję kalendarz.'))}</p>`;
+    if (!days) return `${bar}<p class="empty">${escapeHTML(T('Wczytuję kalendarz.'))}</p>`;
     const grid = this.calGrid(mk), today = this.dayKey(Date.now()), got = this.calMonths?.[mk] || {};
     const sel = grid.includes(this.calDaySel) ? this.calDaySel : today.slice(0,7) === mk ? today : `${mk}-01`;
     const head = `<div class="cal-head">${grid.slice(0,7).map(k=>`<span class="cal-wd">${escapeHTML(this.binDate(k,{weekday:'short'}).replace('.',''))}</span>`).join('')}</div>`;
@@ -5613,7 +5627,8 @@ class AuraDomu extends HTMLElement {
     const warn = got.failed ? `<p class="empty">${escapeHTML(T('Brak odczytu: {n} z {m} kalendarzy',{n:got.failed,m:got.total}))}</p>` : '';
     const dayEvs = days.get(sel) || [];
     const rows = dayEvs.length ? `<div class="bin-rows cal-list">${dayEvs.map(ev=>this.calRow(ev,hidden)).join('')}</div>` : `<p class="empty">${escapeHTML(T('Brak wydarzeń tego dnia.'))}</p>`;
-    return `${warn}<div class="cal-month">${head}${weeks}</div><div class="cal-day">${this.block(this.calDayTitle(sel),'calendar',rows)}</div>`;
+    // wydarzenia wybranego dnia (domyślnie dziś) na górze, nad przełącznikiem i siatką
+    return `<div class="cal-day top">${this.block(this.calDayTitle(sel),'calendar',rows)}</div>${bar}${warn}<div class="cal-month">${head}${weeks}</div>`;
   }
 
   renderCalendar() {
@@ -5622,7 +5637,8 @@ class AuraDomu extends HTMLElement {
     if (!list) {
       const loading = T('Wczytuję kalendarz.');
       this.renderPageScene('calendar','Następne wydarzenie',loading);
-      this.setHTML('#calendar-body',view === 'month' ? bar + this.calMonthHTML(hidden) : `${bar}<p class="empty">${loading}</p>`);
+      { const sec = this.$('#calendar'); if (sec?.setAttribute) sec.setAttribute('data-cal-view',view); }
+      this.setHTML('#calendar-body',view === 'month' ? this.calMonthHTML(hidden,bar) : `${bar}<p class="empty">${loading}</p>`);
       return;
     }
     const total = this.calIds().length, failed = this.calFailed || 0;
@@ -5633,7 +5649,8 @@ class AuraDomu extends HTMLElement {
     const eventCount = list.length ? T('{x} w najbliższych {d} dniach',{x:plN(list.length,'wydarzenie','wydarzenia','wydarzeń'),d:days}) : '';
     this.renderPageScene('calendar','Następne wydarzenie',first ? (first.allDay ? date : this.time(first.t)) : T(failed && failed === total ? 'Brak odczytu' : 'Brak kolejnych wydarzeń'),
       first?.summary || '',[['calendar',first && !first.allDay ? date : ''],['calendar',eventCount],['clock',warn]],Boolean(first));
-    if (view === 'month') { this.setHTML('#calendar-body',bar + this.calMonthHTML(hidden)); return; }
+    { const sec = this.$('#calendar'); if (sec?.setAttribute) sec.setAttribute('data-cal-view',view); }
+    if (view === 'month') { this.setHTML('#calendar-body',this.calMonthHTML(hidden,bar)); return; }
     if (!list.length) { this.setHTML('#calendar-body',`${bar}<p class="empty">${failed === total ? T('Brak odczytu kalendarza z Home Assistant.') : T('Brak wydarzeń w najbliższych {d} dniach.',{d:days})}</p>`); return; }
     const by = new Map();
     list.forEach(ev=>{ if (!by.has(ev.k)) by.set(ev.k,[]); by.get(ev.k).push(ev); });
@@ -6016,6 +6033,7 @@ class AuraDomu extends HTMLElement {
       <p class="note-line">${T('Dodaje ikony na kafelkach pokoi. Stuknij ikonę albo przytrzymaj żarówkę, aby otworzyć menu.')}</p>
       <p class="note-line">${T('Górna część Domu (zegar i kula)')}</p><div class="modes">${head('auto','Dopasuj do ekranu','spark')}${head('full','Duża','sun')}${head('compact','Mała','more')}${head('hidden','Ukryta','power')}</div>
       <p class="note-line">${T('Po ukryciu pokazuje się tylko przy zdarzeniu lub alarmie.')}</p>
+      <p class="note-line">${T('Tytuły zakładek')}</p><div class="modes">${['shown','hidden'].map(k=>`<button class="preset" data-act="titles-mode" data-mode="${k}" aria-pressed="${this.titlesMode() === k}">${icon(k === 'shown' ? 'sun' : 'power')}${T(k === 'shown' ? 'Pokazane' : 'Ukryte')}</button>`).join('')}</div>
       ${zoomable ? `<p class="note-line">${T('Wielkość wszystkiego na ekranie')}</p><div class="modes">${SCALES.map(n=>`<button class="preset" data-act="screen-scale" data-mode="${n}" aria-pressed="${scaleNow === n}">${n}%</button>`).join('')}</div>` : ''}
       <div class="device-actions"><button class="mini${this.lockArm === 'screen-reset' ? ' arm' : ''}" data-act="screen-reset">${icon('arrow')}${T(this.lockArm === 'screen-reset' ? 'Stuknij ponownie' : 'Przywróć domyślne')}</button></div>
       <p class="note-line">${T('Gdy ekran wygląda źle, a Ustawień nie widać: dopisz #reset na końcu adresu pulpitu.')}</p>`);
@@ -6368,7 +6386,7 @@ class AuraDomu extends HTMLElement {
   /* ---------- nawigacja ---------- */
   // ustawienia tego ekranu (motyw, język, menu, animacje, zakładki) wracają do domyślnych; ustawienia konta HA bez zmian
   resetScreen() {
-    for (const k of ['theme','lang','nav','anim','tabs','taborder','header','scale','cards','roommenu','mediapins']) try { localStorage.removeItem(`aura-domu:${k}`); } catch {}
+    for (const k of ['theme','lang','nav','anim','tabs','taborder','header','scale','cards','roommenu','mediapins','titles']) try { localStorage.removeItem(`aura-domu:${k}`); } catch {}
     this.pageHeroSizes = undefined;
     for (const page of resizableHeroTabs) {
       try { localStorage.removeItem(`aura-domu:hero-size:${page}`); } catch {}
@@ -6537,8 +6555,8 @@ class AuraDomu extends HTMLElement {
     if (act && act.startsWith('ed-') && this.editing) this.editorAction(act,button.dataset.val);
     if (act === 'tab-toggle') this.toggleTab(button.dataset.tab);
     if (act === 'tab-up' || act === 'tab-down') this.moveTab(act,button.dataset.val);
-    if (act === 'header-mode' || act === 'screen-scale') {
-      try { localStorage.setItem(act === 'header-mode' ? 'aura-domu:header' : 'aura-domu:scale',button.dataset.mode); } catch {}
+    if (act === 'header-mode' || act === 'screen-scale' || act === 'titles-mode') {
+      try { localStorage.setItem(act === 'header-mode' ? 'aura-domu:header' : act === 'titles-mode' ? 'aura-domu:titles' : 'aura-domu:scale',button.dataset.mode); } catch {}
       this.queue();
     }
     if (['card-up','card-down','card-toggle'].includes(act)) this.editCards(act,button.dataset.val);

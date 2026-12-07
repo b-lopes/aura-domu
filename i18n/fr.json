@@ -904,6 +904,8 @@
     "Brak wydarzeń tego dnia.": "Aucun événement ce jour-là.",
     "+{n} więcej": "+{n} de plus",
     "Pokazywane kalendarze": "Calendriers affichés",
-    "Wybór zapisuje się na koncie Home Assistant i działa na wszystkich urządzeniach.": "Le choix est enregistré dans votre compte Home Assistant et s’applique sur tous vos appareils."
+    "Wybór zapisuje się na koncie Home Assistant i działa na wszystkich urządzeniach.": "Le choix est enregistré dans votre compte Home Assistant et s’applique sur tous vos appareils.",
+    "Tytuły zakładek": "Titres des pages",
+    "Pokazane": "Affichés"
   }
 }
