@@ -4059,7 +4059,7 @@ class AuraDomu extends HTMLElement {
     const openBtn = !can(1) ? '' : guarded
       ? `<button class="round${armed ? ' arm' : ''}" data-act="gate-open" data-id="${id}" aria-label="${escapeHTML(T(armed ? 'Stuknij ponownie' : 'Otwórz'))}" title="${escapeHTML(T(armed ? 'Stuknij ponownie' : 'Otwórz'))}" ${!on || !openOk || this.pending.has(`${row.id}:open_cover`) ? 'disabled' : ''}>▲</button>`
       : b('open_cover','Otwórz','▲',openOk);
-    const extra = `<span class="entity-extra">${openBtn}${can(8) ? b('stop_cover','Zatrzymaj','■',['opening','closing'].includes(row.state) || !can(1) || !can(2)) : ''}${can(2) ? b('close_cover','Zamknij','▼',row.state !== 'closed') : ''}</span>`;
+    const extra = `<span class="entity-extra">${openBtn}${can(8) ? b('stop_cover','Zatrzymaj','■',['opening','closing','unknown'].includes(row.state) || !can(1) || !can(2)) : ''}${can(2) ? b('close_cover','Zamknij','▼',row.state !== 'closed') : ''}</span>`;
     return this.entityTile(row,{...item,glyph:gate ? 'door' : 'blinds',toggle:false,warn:item.warn ?? (!on || gate && row.state !== 'closed')},extra);
   }
   // zamek: zamknięcie jednym stuknięciem, otwarcie dopiero po drugim (jak tryby ogrzewania)
