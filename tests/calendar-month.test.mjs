@@ -170,6 +170,7 @@ test('multi-day events become one bar per week, split at the week edge', () => {
     {summary:'Polito Off', start:{date:'2026-12-07'}, end:{date:'2026-12-10'}, cal, ci:0},
     {summary:'Holidays', start:{date:'2026-12-12'}, end:{date:'2026-12-16'}, cal:work, ci:1},
     {summary:'Lunch', start:{dateTime:'2026-12-08T12:00:00-03:00'}, end:{dateTime:'2026-12-08T13:00:00-03:00'}, cal, ci:0},
+    {summary:'Night shift', start:{dateTime:'2026-12-22T22:00:00-03:00'}, end:{dateTime:'2026-12-23T06:00:00-03:00'}, cal:work, ci:1},
   ];
   const card = monthCard(AuraDomu, events, {calendar:{week_start:'monday'}});
   let html;
@@ -187,4 +188,7 @@ test('multi-day events become one bar per week, split at the week edge', () => {
   assert.doesNotMatch(html, /class="cal-chip"[^>]*>Polito Off/);
   assert.match(html, /class="cal-chip"[^>]*>\d\d:\d\d Lunch/);
   assert.match(html, /class="cal-week" style="--lanes:1"/);
+  // wydarzenie z godziną przez północ nie jest paskiem: etykieta w obu dniach
+  assert.equal(spans.length, 3);
+  assert.equal((html.match(/class="cal-chip"[^>]*>[^<]*Night shift/g) || []).length, 2);
 });

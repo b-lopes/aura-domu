@@ -5513,14 +5513,15 @@ class AuraDomu extends HTMLElement {
       for (let d = first, n = 0; d <= last && n < 62; d = step(d,1), n++) { if (!by.has(d)) by.set(d,[]); by.get(d).push(ev); }
     }
     // wielodniowe najpierw (rysowane jako pasek przez kolejne dni), potem całodniowe, potem według godziny
-    for (const list of by.values()) list.sort((a,b)=>((b.last > b.k) - (a.last > a.k)) || (a.allDay ? (b.allDay ? 0 : -1) : b.allDay ? 1 : a.t - b.t));
+    for (const list of by.values()) list.sort((a,b)=>((b.allDay && b.last > b.k) - (a.allDay && a.last > a.k)) || (a.allDay ? (b.allDay ? 0 : -1) : b.allDay ? 1 : a.t - b.t));
     return by;
   }
-  // paski wydarzeń wielodniowych w jednym tygodniu: odcinek (od, do) i tor, najwyżej `max` torów
+  // paski całodniowych wydarzeń kilkudniowych w jednym tygodniu: odcinek (od, do) i tor, najwyżej `max` torów
   calWeekBars(week,days,max) {
     const seen = new Set(), segs = [];
     for (const k of week) for (const ev of days.get(k) || []) {
-      if (ev.last <= ev.k || seen.has(ev)) continue;
+      // paskiem tylko całodniowe wydarzenia kilkudniowe; wydarzenie z godziną przez północ zostaje etykietą w każdym dniu
+      if (!ev.allDay || ev.last <= ev.k || seen.has(ev)) continue;
       seen.add(ev);
       const a = Math.max(0,week.indexOf(ev.k < week[0] ? week[0] : ev.k)), b = ev.last > week[6] ? 6 : week.indexOf(ev.last);
       segs.push({ev,a,b,head:ev.k >= week[0],tail:ev.last <= week[6]});
