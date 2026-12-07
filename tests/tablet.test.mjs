@@ -148,3 +148,10 @@ test('kolejność bloków zakładek: zły zapis nie psuje, każda zakładka z bl
   assert.equal(c.arrangeSelector('settings'), undefined);
   assert.equal(c.arrangeSelector('home'), undefined);
 });
+
+test('obrazek na Domu: kula domyślnie, pogoda z YAML albo z wyboru na ekranie', () => {
+  assert.equal(card().c.homeVisual(), 'orb');
+  assert.equal(card({home_visual:'weather'}).c.homeVisual(), 'weather');
+  assert.equal(card({home_visual:'weather'},{visual:'orb'}).c.homeVisual(), 'orb');
+  assert.equal(card({},{visual:'zle'}).c.homeVisual(), 'orb');
+});

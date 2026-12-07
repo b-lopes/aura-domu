@@ -145,6 +145,22 @@ button svg{flex:none}
 .stage[data-mood=alert] .orb{outline:1px solid var(--bad);outline-offset:12px}
 .stage[data-mood=night] .orb{filter:brightness(.82) saturate(.7)}
 .stage[data-awake=true] .orb{--orb-x:-83%;--orb-y:38%;--orb-size:.24;animation:glow 2s ease-in-out infinite;outline:1px solid var(--signal);outline-offset:12px}
+.home-wx{display:none}
+.stage[data-visual=weather]:not([data-awake=true]):not([data-mood=alert]) :is(.orb,.orbit,.orbit-halo,.orb-contact,.orb-caption){display:none}
+.stage[data-visual=weather]:not([data-awake=true]):not([data-mood=alert]) .home-wx{position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:6px;padding:26px 30px 60px 0;color:inherit;text-align:left;background:none;border:0;box-shadow:none;cursor:pointer}
+.stage[data-visual=weather] #stage-weather{display:none}
+.home-wx-art{display:grid;place-items:center;min-height:0}.home-wx-art .wx-scene{max-height:100%;width:auto;max-width:100%;margin:0}
+.home-wx-now,.home-wx-days{display:flex;align-items:flex-end;gap:10px}
+.home-wx{grid-template-columns:auto 1fr}.home-wx-art{grid-column:1 / -1}
+.home-wx-now{flex-direction:column;align-items:flex-start;gap:2px}.home-wx-now b{font-size:clamp(34px,4vw,52px);font-weight:300;letter-spacing:-.06em;line-height:1}.home-wx-now small{color:var(--muted);font-size:13px}
+.home-wx-days{justify-content:flex-end;gap:8px}
+.home-wx-day{display:grid;justify-items:center;gap:3px;min-width:52px;padding:8px 6px;border-radius:16px;background:var(--convex);border:1px solid var(--edge);box-shadow:var(--raised-xs);font-size:12px}
+.home-wx-day small{color:var(--muted);font-size:11px;text-transform:capitalize}.home-wx-day svg{width:18px;height:18px;color:var(--accent)}.home-wx-day i{font-style:normal;color:var(--muted);font-size:11px}
+.stage[data-visual=weather] .orb-zone{container-type:size;container-name:homewx}
+.home-wx-now small{white-space:nowrap}
+@container homewx (max-height:300px){.home-wx-art{display:none}.stage .home-wx{grid-template-rows:1fr!important;align-items:center;padding:14px 22px 14px 0!important}}
+@container homewx (max-width:440px){.home-wx-days{display:none!important}.stage .home-wx{grid-template-columns:1fr!important}}
+@container homewx (max-width:260px){.home-wx-art{display:none}.stage .home-wx{grid-template-rows:1fr!important;align-items:center;padding:14px 14px 14px 0!important}.home-wx-now small{white-space:normal}}
 .orb-caption{position:absolute;bottom:55px;left:0;right:0;text-align:center;color:var(--muted);font-size:11px;letter-spacing:.06em;pointer-events:none;transition:opacity .3s}
 .stage[data-mood=alert] .orb-caption{color:var(--bad);font-weight:600}
 .stage[data-awake=true] .orb-caption{opacity:0}
@@ -1074,7 +1090,7 @@ const EN = {
   'Nic nie gra':'Nothing playing',
   'Gra: {n}':'Playing: {n}',
   'Następne wydarzenie':'Next event',
-  'Brak kolejnych wydarzeń':'No upcoming events','Tytuły zakładek':'Page titles','Przeciągnij bloki, aby zmienić kolejność':'Drag the blocks to reorder them','Zmień kolejność bloków':'Reorder blocks','Pokazane':'Shown',
+  'Brak kolejnych wydarzeń':'No upcoming events','Tytuły zakładek':'Page titles','Obrazek na Domu':'Picture on Home','Kula':'Orb','Przeciągnij bloki, aby zmienić kolejność':'Drag the blocks to reorder them','Zmień kolejność bloków':'Reorder blocks','Pokazane':'Shown',
   'Najbliższy odbiór':'Next collection',
   'Brak nadchodzących odbiorów':'No upcoming collections',
   'Wygląd Aury':'Aura appearance',
@@ -1963,6 +1979,27 @@ class AuraDomu extends HTMLElement {
   }
   // wielkość górnej części Domu: auto = zmniejsza się, żeby karty „Teraz” zmieściły się na niskim, szerokim ekranie
   // tytuły zakładek („Kalendarz”, „Klimat”…): zakładka i tak jest zaznaczona w menu, więc można je schować
+  // obrazek po prawej stronie Domu: kula (stan domu) albo pogoda z prognozą na kolejne dni
+  homeVisual() {
+    let v = null;
+    try { v = localStorage.getItem('aura-domu:visual'); } catch {}
+    return v === 'orb' || v === 'weather' ? v : this.config?.home_visual === 'weather' ? 'weather' : 'orb';
+  }
+  homeWeatherHTML() {
+    const w = this.weatherRow();
+    if (!w || !available(w)) return '';
+    this.subscribeForecast(w);
+    const a = w.attrs, night = this.isNight(), tz = this._hass?.config?.time_zone;
+    const cond = w.state === 'sunny' && night ? 'clear-night' : w.state;
+    const label = weatherLabels[cond] ? T(weatherLabels[cond]) : stl(cond);
+    const deg = v => v == null || !Number.isFinite(Number(v)) ? '—' : `${format(Math.round(Number(v)))}°`;
+    const daily = this.forecast?.daily || [], today = daily[0];
+    const wd = new Intl.DateTimeFormat(loc(),{weekday:'short',timeZone:tz});
+    const days = daily.slice(1,5).map(d=>`<span class="home-wx-day"><small>${escapeHTML(wd.format(new Date(d.datetime)).replace('.',''))}</small>${icon(weatherGlyph[d.condition] || 'weather')}<b>${deg(d.temperature)}</b><i>${deg(d.templow)}</i></span>`).join('');
+    const range = today ? ` · ${deg(today.temperature)} / ${deg(today.templow)}` : '';
+    return `<button class="home-wx" data-go="weather" aria-label="${escapeHTML(T('Pogoda'))}"><span class="home-wx-art" aria-hidden="true">${weatherScene(cond,night,Number(a.temperature))}</span>
+      <span class="home-wx-now"><b>${deg(a.temperature)}</b><small>${escapeHTML(label + range)}</small></span>${days ? `<span class="home-wx-days">${days}</span>` : ''}</button>`;
+  }
   titlesMode() {
     let v = null;
     try { v = localStorage.getItem('aura-domu:titles'); } catch {}
@@ -2081,7 +2118,7 @@ class AuraDomu extends HTMLElement {
           <ellipse cx="180" cy="180" rx="158" ry="75" transform="rotate(-32 180 180)" opacity=".66"/><ellipse cx="180" cy="180" rx="157" ry="86" transform="rotate(33 180 180)" opacity=".32"/>
           <g class="ring-calibration"><circle cx="180" cy="180" r="165" stroke-dasharray="1 10" opacity=".78"/><path d="M180 13v16m0 302v17M13 180h16m302 0h17M62 62l13 13m210 210 13 13M298 62l-13 13M75 285l-13 13" opacity=".55"/></g>
           <path class="trace" pathLength="1" d="M180 61a119 119 0 1 1-119 119"/><circle cx="180" cy="61" r="3.5" class="point"/><circle cx="180" cy="319" r="2.1" class="point secondary"/><g id="room-signals"></g>
-        </svg><div class="orb-contact" aria-hidden="true"></div><div class="scene" aria-hidden="true">${signalScenes}</div><button class="orb" data-act="orb" aria-label="${T('Pokaż zdarzenie lub stan domu')}" aria-pressed="false"></button><span class="orb-caption"></span></div>
+        </svg><div class="orb-contact" aria-hidden="true"></div><div class="scene" aria-hidden="true">${signalScenes}</div><button class="orb" data-act="orb" aria-label="${T('Pokaż zdarzenie lub stan domu')}" aria-pressed="false"></button><span class="orb-caption"></span><div id="home-wx"></div></div>
         <div class="stage-foot"><span id="stage-weather" class="weather"></span><button data-act="power" class="quiet" hidden>${T('Pobór prądu')}</button><button data-act="close-event" class="quiet" hidden>${T('Zamknij podgląd')}</button></div><button class="close-x" data-act="close-event" aria-label="${T('Zamknij podgląd zdarzenia')}">×</button><span class="signal-progress" aria-hidden="true" hidden></span></div>
         <div class="presets" id="presets" role="group" aria-label="${T('Sceny')}" hidden></div>
         <section class="section" aria-labelledby="now-heading"><div class="section-head"><h2 id="now-heading">${T('Teraz')}</h2></div><div class="overview"></div></section>
@@ -3913,6 +3950,9 @@ class AuraDomu extends HTMLElement {
     stage.dataset.awake = awake;
     stage.dataset.kind = evt?.kind || (awake ? 'status' : 'idle');
     stage.dataset.mood = s.mood;
+    const visual = this.homeVisual();
+    stage.dataset.visual = visual;
+    this.setHTML('#home-wx',visual === 'weather' ? this.homeWeatherHTML() : '');
     stage.style.setProperty('--orb-hue',s.hue);
     stage.style.setProperty('--orb-tempo',`${s.tempo}s`);
     this.$('.orb').setAttribute('aria-pressed',String(awake));
@@ -6062,6 +6102,7 @@ class AuraDomu extends HTMLElement {
       <p class="note-line">${T('Dodaje ikony na kafelkach pokoi. Stuknij ikonę albo przytrzymaj żarówkę, aby otworzyć menu.')}</p>
       <p class="note-line">${T('Górna część Domu (zegar i kula)')}</p><div class="modes">${head('auto','Dopasuj do ekranu','spark')}${head('full','Duża','sun')}${head('compact','Mała','more')}${head('hidden','Ukryta','power')}</div>
       <p class="note-line">${T('Po ukryciu pokazuje się tylko przy zdarzeniu lub alarmie.')}</p>
+      <p class="note-line">${T('Obrazek na Domu')}</p><div class="modes">${[['orb','Kula','spark'],['weather','Pogoda','weather']].map(([k,l,g])=>`<button class="preset" data-act="visual-mode" data-mode="${k}" aria-pressed="${this.homeVisual() === k}">${icon(g)}${T(l)}</button>`).join('')}</div>
       <p class="note-line">${T('Tytuły zakładek')}</p><div class="modes">${['shown','hidden'].map(k=>`<button class="preset" data-act="titles-mode" data-mode="${k}" aria-pressed="${this.titlesMode() === k}">${icon(k === 'shown' ? 'sun' : 'power')}${T(k === 'shown' ? 'Pokazane' : 'Ukryte')}</button>`).join('')}</div>
       ${zoomable ? `<p class="note-line">${T('Wielkość wszystkiego na ekranie')}</p><div class="modes">${SCALES.map(n=>`<button class="preset" data-act="screen-scale" data-mode="${n}" aria-pressed="${scaleNow === n}">${n}%</button>`).join('')}</div>` : ''}
       <div class="device-actions"><button class="mini${this.lockArm === 'screen-reset' ? ' arm' : ''}" data-act="screen-reset">${icon('arrow')}${T(this.lockArm === 'screen-reset' ? 'Stuknij ponownie' : 'Przywróć domyślne')}</button></div>
@@ -6415,7 +6456,7 @@ class AuraDomu extends HTMLElement {
   /* ---------- nawigacja ---------- */
   // ustawienia tego ekranu (motyw, język, menu, animacje, zakładki) wracają do domyślnych; ustawienia konta HA bez zmian
   resetScreen() {
-    for (const k of ['theme','lang','nav','anim','tabs','taborder','header','scale','cards','roommenu','mediapins','titles']) try { localStorage.removeItem(`aura-domu:${k}`); } catch {}
+    for (const k of ['theme','lang','nav','anim','tabs','taborder','header','scale','cards','roommenu','mediapins','titles','visual']) try { localStorage.removeItem(`aura-domu:${k}`); } catch {}
     this.pageHeroSizes = undefined;
     for (const page of resizableHeroTabs) {
       try { localStorage.removeItem(`aura-domu:hero-size:${page}`); } catch {}
@@ -6715,8 +6756,8 @@ class AuraDomu extends HTMLElement {
     if (act && act.startsWith('ed-') && this.editing) this.editorAction(act,button.dataset.val);
     if (act === 'tab-toggle') this.toggleTab(button.dataset.tab);
     if (act === 'tab-up' || act === 'tab-down') this.moveTab(act,button.dataset.val);
-    if (act === 'header-mode' || act === 'screen-scale' || act === 'titles-mode') {
-      try { localStorage.setItem(act === 'header-mode' ? 'aura-domu:header' : act === 'titles-mode' ? 'aura-domu:titles' : 'aura-domu:scale',button.dataset.mode); } catch {}
+    if (act === 'header-mode' || act === 'screen-scale' || act === 'titles-mode' || act === 'visual-mode') {
+      try { localStorage.setItem(act === 'header-mode' ? 'aura-domu:header' : act === 'titles-mode' ? 'aura-domu:titles' : act === 'visual-mode' ? 'aura-domu:visual' : 'aura-domu:scale',button.dataset.mode); } catch {}
       this.queue();
     }
     if (['card-up','card-down','card-toggle'].includes(act)) this.editCards(act,button.dataset.val);
