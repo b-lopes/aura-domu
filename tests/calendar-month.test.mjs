@@ -163,3 +163,28 @@ test('calendars picked in Settings override the YAML list and are saved to the a
   assert.deepEqual(ids(), []);
   clearTimeout(card.prefsTimer);
 });
+
+test('multi-day events become one bar per week, split at the week edge', () => {
+  const {AuraDomu} = loadCard();
+  const events = [
+    {summary:'Polito Off', start:{date:'2026-12-07'}, end:{date:'2026-12-10'}, cal, ci:0},
+    {summary:'Holidays', start:{date:'2026-12-12'}, end:{date:'2026-12-16'}, cal:work, ci:1},
+    {summary:'Lunch', start:{dateTime:'2026-12-08T12:00:00-03:00'}, end:{dateTime:'2026-12-08T13:00:00-03:00'}, cal, ci:0},
+  ];
+  const card = monthCard(AuraDomu, events, {calendar:{week_start:'monday'}});
+  let html;
+  card.setHTML = (_target, value) => { html = value; };
+  card.calEventsSorted = () => [];
+  card.calViewPref = 'month';
+  card.renderCalendar();
+  const spans = [...html.matchAll(/<span class="cal-span([^"]*)" style="grid-column:(\d+) \/ (\d+);grid-row:(\d+)[^"]*">([^<]*)</g)].map(m=>[m[5],m[2],m[3],m[1].trim()]);
+  // poniedziałek–środa: jeden pasek przez trzy kolumny, z oboma końcami
+  assert.deepEqual(spans[0], ['Polito Off','1','4','head tail']);
+  // sobota–wtorek: koniec tygodnia ucina pasek, w kolejnym tygodniu ciąg dalszy bez początku
+  assert.deepEqual(spans[1], ['Holidays','6','8','head']);
+  assert.deepEqual(spans[2], ['Holidays','1','3','tail']);
+  // wielodniowe nie powtarzają się jako etykiety w komórkach, zwykłe zostają
+  assert.doesNotMatch(html, /class="cal-chip"[^>]*>Polito Off/);
+  assert.match(html, /class="cal-chip"[^>]*>\d\d:\d\d Lunch/);
+  assert.match(html, /class="cal-week" style="--lanes:1"/);
+});

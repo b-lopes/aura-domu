@@ -723,7 +723,11 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .cal-nav button{display:grid;place-items:center;width:38px;height:38px;border-radius:13px;background:var(--convex);border:1px solid var(--edge);box-shadow:var(--raised-xs)}
 .cal-nav button svg{width:17px;height:17px;color:var(--muted)}.cal-nav .cal-prev svg{transform:rotate(-90deg)}.cal-nav .cal-next svg{transform:rotate(90deg)}
 .cal-nav .cal-today{width:auto;padding:0 12px;font-size:13px;font-weight:500}
-.cal-month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.cal-month{display:grid;gap:7px}.cal-head,.cal-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.cal-week{position:relative}.cal-week .cal-cell > .cal-num{margin-bottom:calc(var(--lanes,0) * 23px)}
+.cal-spans{position:absolute;inset:32px 0 auto;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:20px;column-gap:7px;row-gap:3px;pointer-events:none}
+.cal-span{display:block;min-width:0;font-size:11.5px;line-height:20px;padding:0 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);background:color-mix(in srgb,var(--c) 34%,var(--base));margin:0}
+.cal-span.head{border-left:3px solid var(--c);border-top-left-radius:7px;border-bottom-left-radius:7px;margin-left:6px}.cal-span.tail{border-top-right-radius:7px;border-bottom-right-radius:7px;margin-right:6px}
 .cal-wd{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;text-align:center;padding-bottom:2px}
 .cal-cell{display:flex;flex-direction:column;align-items:stretch;gap:3px;min-height:92px;min-width:0;padding:7px 6px;border-radius:15px;background:var(--convex);border:1px solid var(--edge);box-shadow:var(--raised-xs);text-align:left;overflow:hidden}
 .cal-cell.out{opacity:.45}.cal-cell.past .cal-chip{opacity:.6}
@@ -734,7 +738,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .cal-more{font-size:11px;color:var(--muted);padding-left:6px}
 .cal-dots{display:none;gap:3px;flex-wrap:wrap;padding-left:4px}.cal-dots i{width:6px;height:6px;border-radius:50%;background:var(--c)}
 .cal-day{margin-top:18px}
-@media(max-width:700px){.cal-month{gap:4px}.cal-cell{min-height:54px;padding:5px 3px;border-radius:11px}.cal-chip,.cal-more{display:none}.cal-dots{display:flex}.cal-nav h2{min-width:0;font-size:16px}}
+@media(max-width:700px){.cal-month,.cal-head,.cal-week{gap:4px}.cal-spans{inset:26px 0 auto;column-gap:4px;grid-auto-rows:4px;row-gap:2px}.cal-span{font-size:0;padding:0;line-height:4px;border-left-width:0}.cal-week .cal-cell > .cal-num{margin-bottom:calc(var(--lanes,0) * 6px)}.cal-cell{min-height:54px;padding:5px 3px;border-radius:11px}.cal-chip,.cal-more{display:none}.cal-dots{display:flex}.cal-nav h2{min-width:0;font-size:16px}}
 .bin-date{display:grid;place-items:center;width:46px;flex:none;line-height:1.05}
 .bin-date b{font-size:21px;font-weight:450;letter-spacing:-.04em}
 .bin-date small{font-size:11px;color:var(--muted);text-transform:uppercase;margin:0}
@@ -5505,10 +5509,31 @@ class AuraDomu extends HTMLElement {
         first = this.dayKey(t); last = Number.isFinite(te) && te > t ? this.dayKey(te - 1) : first;
         ev = {...raw,allDay,t,te:Number.isFinite(te) ? te : t,k:first};
       }
+      ev.last = last;
       for (let d = first, n = 0; d <= last && n < 62; d = step(d,1), n++) { if (!by.has(d)) by.set(d,[]); by.get(d).push(ev); }
     }
-    for (const list of by.values()) list.sort((a,b)=>(a.allDay ? -1 : b.allDay ? 1 : a.t - b.t));
+    // wielodniowe najpierw (rysowane jako pasek przez kolejne dni), potem całodniowe, potem według godziny
+    for (const list of by.values()) list.sort((a,b)=>((b.last > b.k) - (a.last > a.k)) || (a.allDay ? (b.allDay ? 0 : -1) : b.allDay ? 1 : a.t - b.t));
     return by;
+  }
+  // paski wydarzeń wielodniowych w jednym tygodniu: odcinek (od, do) i tor, najwyżej `max` torów
+  calWeekBars(week,days,max) {
+    const seen = new Set(), segs = [];
+    for (const k of week) for (const ev of days.get(k) || []) {
+      if (ev.last <= ev.k || seen.has(ev)) continue;
+      seen.add(ev);
+      const a = Math.max(0,week.indexOf(ev.k < week[0] ? week[0] : ev.k)), b = ev.last > week[6] ? 6 : week.indexOf(ev.last);
+      segs.push({ev,a,b,head:ev.k >= week[0],tail:ev.last <= week[6]});
+    }
+    segs.sort((x,y)=>x.a - y.a || (y.b - y.a) - (x.b - x.a));
+    const lanes = [], bars = [];
+    for (const g of segs) {
+      const lane = lanes.findIndex(end=>end < g.a);
+      const i = lane < 0 ? lanes.length : lane;
+      if (i >= max) continue;
+      lanes[i] = g.b; bars.push({...g,lane:i});
+    }
+    return {bars,lanes:lanes.length};
   }
   calColor(ev,hidden) {
     const colors = ['#e68768','#5b8def','#3fae7a','#b07ad6','#d4a13a','#4fb3bf'];
@@ -5540,20 +5565,29 @@ class AuraDomu extends HTMLElement {
     if (!days) return `<p class="empty">${escapeHTML(T('Wczytuję kalendarz.'))}</p>`;
     const grid = this.calGrid(mk), today = this.dayKey(Date.now()), got = this.calMonths?.[mk] || {};
     const sel = grid.includes(this.calDaySel) ? this.calDaySel : today.slice(0,7) === mk ? today : `${mk}-01`;
-    const head = grid.slice(0,7).map(k=>`<span class="cal-wd">${escapeHTML(this.binDate(k,{weekday:'short'}).replace('.',''))}</span>`).join('');
-    const cells = grid.map(k=>{
-      const evs = days.get(k) || [], shown = evs.slice(0,3);
-      const chips = shown.map(ev=>`<i class="cal-chip" style="--c:${this.calColor(ev,hidden)}">${escapeHTML(`${ev.allDay || ev.k !== k ? '' : `${this.time(ev.t)} `}${ev.summary || '—'}`)}</i>`).join('');
-      const more = evs.length > 3 ? `<span class="cal-more">${escapeHTML(T('+{n} więcej',{n:evs.length - 3}))}</span>` : '';
-      const dots = evs.length ? `<span class="cal-dots">${evs.slice(0,4).map(ev=>`<i style="--c:${this.calColor(ev,hidden)}"></i>`).join('')}</span>` : '';
-      const cls = ['cal-cell',k.slice(0,7) !== mk ? 'out' : '',k === today ? 'today' : '',k < today ? 'past' : ''].filter(Boolean).join(' ');
-      const label = `${cap(this.binDate(k,{weekday:'long',day:'numeric',month:'long'}))}${evs.length ? ` · ${plN(evs.length,'wydarzenie','wydarzenia','wydarzeń')}` : ''}`;
-      return `<button class="${cls}" data-act="cal-day" data-val="${k}" aria-pressed="${k === sel}" aria-label="${escapeHTML(label)}"><span class="cal-num">${Number(k.slice(8))}</span>${chips}${more}${dots}</button>`;
-    }).join('');
+    const head = `<div class="cal-head">${grid.slice(0,7).map(k=>`<span class="cal-wd">${escapeHTML(this.binDate(k,{weekday:'short'}).replace('.',''))}</span>`).join('')}</div>`;
+    const MAX = 3;
+    let weeks = '';
+    for (let w = 0; w < grid.length; w += 7) {
+      const week = grid.slice(w,w + 7), {bars,lanes} = this.calWeekBars(week,days,2);
+      const onBar = new Set(bars.map(b=>b.ev));
+      const strip = bars.map(b=>`<span class="cal-span${b.head ? ' head' : ''}${b.tail ? ' tail' : ''}" style="grid-column:${b.a + 1} / ${b.b + 2};grid-row:${b.lane + 1};--c:${this.calColor(b.ev,hidden)}">${escapeHTML(`${b.ev.allDay || !b.head ? '' : `${this.time(b.ev.t)} `}${b.ev.summary || '—'}`)}</span>`).join('');
+      const cells = week.map(k=>{
+        const evs = days.get(k) || [], rest = evs.filter(ev=>!onBar.has(ev)), room = Math.max(0,MAX - lanes), shown = rest.slice(0,room);
+        const chips = shown.map(ev=>`<i class="cal-chip" style="--c:${this.calColor(ev,hidden)}">${escapeHTML(`${ev.allDay || ev.k !== k ? '' : `${this.time(ev.t)} `}${ev.summary || '—'}`)}</i>`).join('');
+        const left = rest.length - shown.length;
+        const more = left > 0 ? `<span class="cal-more">${escapeHTML(T('+{n} więcej',{n:left}))}</span>` : '';
+        const dots = rest.length ? `<span class="cal-dots">${rest.slice(0,4).map(ev=>`<i style="--c:${this.calColor(ev,hidden)}"></i>`).join('')}</span>` : '';
+        const cls = ['cal-cell',k.slice(0,7) !== mk ? 'out' : '',k === today ? 'today' : '',k < today ? 'past' : ''].filter(Boolean).join(' ');
+        const label = `${cap(this.binDate(k,{weekday:'long',day:'numeric',month:'long'}))}${evs.length ? ` · ${plN(evs.length,'wydarzenie','wydarzenia','wydarzeń')}` : ''}`;
+        return `<button class="${cls}" data-act="cal-day" data-val="${k}" aria-pressed="${k === sel}" aria-label="${escapeHTML(label)}"><span class="cal-num">${Number(k.slice(8))}</span>${chips}${more}${dots}</button>`;
+      }).join('');
+      weeks += `<div class="cal-week" style="--lanes:${lanes}">${cells}${strip ? `<div class="cal-spans" aria-hidden="true">${strip}</div>` : ''}</div>`;
+    }
     const warn = got.failed ? `<p class="empty">${escapeHTML(T('Brak odczytu: {n} z {m} kalendarzy',{n:got.failed,m:got.total}))}</p>` : '';
     const dayEvs = days.get(sel) || [];
     const rows = dayEvs.length ? `<div class="bin-rows cal-list">${dayEvs.map(ev=>this.calRow(ev,hidden)).join('')}</div>` : `<p class="empty">${escapeHTML(T('Brak wydarzeń tego dnia.'))}</p>`;
-    return `${warn}<div class="cal-month">${head}${cells}</div><div class="cal-day">${this.block(this.calDayTitle(sel),'calendar',rows)}</div>`;
+    return `${warn}<div class="cal-month">${head}${weeks}</div><div class="cal-day">${this.block(this.calDayTitle(sel),'calendar',rows)}</div>`;
   }
 
   renderCalendar() {
