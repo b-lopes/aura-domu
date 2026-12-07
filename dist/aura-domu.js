@@ -11,6 +11,8 @@ const AURA_CSS = `
 /* Ustawienia i skrót dostępny obok przełącznika motywu. */
 .settings-shortcut{display:grid;place-items:center;width:42px;height:42px;padding:0;flex:none;border-radius:50%}
 .settings-shortcut svg{width:18px;height:18px}
+/* w górnym menu Ustawienia otwiera ikona koła zębatego obok, więc osobna zakładka jest zbędna */
+.aura[data-nav=top] .nav>[data-go=settings]{display:none}
 .settings-shortcut[aria-current=page]{background:var(--concave);box-shadow:var(--sunken-sm);color:var(--accent)}
 .settings-links{display:flex;gap:8px;flex-wrap:wrap}
 .settings-links button{white-space:nowrap}
