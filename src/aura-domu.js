@@ -911,7 +911,7 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .page-hero-tools summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .page-hero-tools[open] summary{color:var(--accent)}
 .page-hero-options{position:absolute;z-index:2;right:0;top:calc(100% + 8px);min-width:max-content;padding:8px;border-radius:19px;background:var(--convex);border:1px solid var(--edge);box-shadow:var(--raised-sm)}
-.page-hero-options .preset{min-height:40px}
+.page-hero-options .preset{min-height:40px}.page-hero-options{display:grid;gap:8px}.page-hero-options>.modes{flex-wrap:nowrap}
 [data-hero-size="small"] .sizeable-hero{min-height:0;grid-template-columns:minmax(0,1fr) clamp(104px,39%,365px);border-radius:26px}
 [data-hero-size="small"] .sizeable-hero :is(.wx-copy,.f1-copy){padding:18px 0 18px 24px;min-width:0}
 [data-hero-size="small"] .sizeable-hero :is(.page-scene-value,.energy-main,.wx-temp,.f1-name){font-size:clamp(24px,4vw,38px);overflow-wrap:anywhere}
@@ -3964,7 +3964,7 @@ class AuraDomu extends HTMLElement {
     const modes = Object.entries(heroSizes).map(([size,[label,glyph]])=>`<button class="preset" data-act="page-hero-size" data-mode="${size}" aria-pressed="${size === selected}">${icon(glyph)}${T(label)}</button>`).join('');
     return `<div class="page-hero-head"><h1 class="page-title">${T(title)}</h1>
       <details class="page-hero-tools"><summary class="mini" aria-label="${escapeHTML(T('Dostosuj'))}">${icon('settings')}</summary>
-      <div class="modes page-hero-options" role="group" aria-label="${escapeHTML(T('Obrazek na górze'))}">${modes}</div>${this.arrangeSelector(key) ? `<div class="modes page-hero-options"><button class="preset" data-act="arrange">${icon('more')}${T('Zmień kolejność bloków')}</button></div>` : ''}</details></div>`;
+      <div class="page-hero-options"><div class="modes" role="group" aria-label="${escapeHTML(T('Obrazek na górze'))}">${modes}</div>${this.arrangeSelector(key) ? `<div class="modes"><button class="preset" data-act="arrange">${icon('rooms')}${T('Zmień kolejność bloków')}</button></div>` : ''}</div></details></div>`;
   }
 
   renderPageScene(key, label, value, note = '', chips = [], active = false) {
