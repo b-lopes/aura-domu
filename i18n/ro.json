@@ -923,7 +923,13 @@
     "Reset zaczyna liczenie kosztów i zużycia od teraz. Ceny, czujniki i historia w Home Assistant zostają.": "Resetarea începe calculul costurilor și consumului de acum. Prețurile, senzorii și istoricul din Home Assistant rămân.",
     "Stuknij ponownie, aby wyzerować": "Atinge din nou pentru resetare",
     "Zeruj naliczanie": "Resetează calculul",
-    "Przywróć pełne okresy": "Restabilește perioadele complete"
+    "Przywróć pełne okresy": "Restabilește perioadele complete",
+    "Lista": "Listă",
+    "Widok kalendarza": "Vizualizare calendar",
+    "Poprzedni miesiąc": "Luna precedentă",
+    "Następny miesiąc": "Luna următoare",
+    "Brak wydarzeń tego dnia.": "Niciun eveniment în această zi.",
+    "+{n} więcej": "+{n} în plus"
   },
   "Wszystkie światła zgaszone": "Toate luminile sunt stinse",
   "Średnia temperatura": "Temperatură medie",

@@ -925,6 +925,12 @@
     "Reset zaczyna liczenie kosztów i zużycia od teraz. Ceny, czujniki i historia w Home Assistant zostają.": "Il reset avvia il conteggio di costi e consumi da adesso. Prezzi, sensori e cronologia in Home Assistant restano invariati.",
     "Stuknij ponownie, aby wyzerować": "Tocca di nuovo per azzerare",
     "Zeruj naliczanie": "Azzera conteggio",
-    "Przywróć pełne okresy": "Ripristina periodi completi"
+    "Przywróć pełne okresy": "Ripristina periodi completi",
+    "Lista": "Elenco",
+    "Widok kalendarza": "Vista calendario",
+    "Poprzedni miesiąc": "Mese precedente",
+    "Następny miesiąc": "Mese successivo",
+    "Brak wydarzeń tego dnia.": "Nessun evento in questo giorno.",
+    "+{n} więcej": "+{n} altri"
   }
 }

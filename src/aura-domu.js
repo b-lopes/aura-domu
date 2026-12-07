@@ -717,6 +717,24 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .bin-row b{display:block;font-weight:550;font-size:13.5px}
 .bin-row small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
 .cal-time{display:grid;justify-items:end;min-width:52px;flex:none}.cal-time b{font-size:15px;font-weight:500;letter-spacing:-.02em}.cal-time small{margin:0}.cal-dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 20%,transparent)}.bin-row .when{font-size:12.5px;font-weight:550;color:var(--accent);white-space:nowrap}
+.cal-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 0 16px}
+.cal-bar .modes{gap:8px}.cal-bar .preset{padding:8px 14px 8px 11px;border-radius:15px;font-size:13.5px;min-height:38px}
+.cal-nav{display:flex;align-items:center;gap:8px}.cal-nav h2{font-weight:500;font-size:19px;letter-spacing:-.03em;min-width:150px;text-align:center}
+.cal-nav button{display:grid;place-items:center;width:38px;height:38px;border-radius:13px;background:var(--convex);border:1px solid var(--edge);box-shadow:var(--raised-xs)}
+.cal-nav button svg{width:17px;height:17px;color:var(--muted)}.cal-nav .cal-prev svg{transform:rotate(-90deg)}.cal-nav .cal-next svg{transform:rotate(90deg)}
+.cal-nav .cal-today{width:auto;padding:0 12px;font-size:13px;font-weight:500}
+.cal-month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.cal-wd{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;text-align:center;padding-bottom:2px}
+.cal-cell{display:flex;flex-direction:column;align-items:stretch;gap:3px;min-height:92px;min-width:0;padding:7px 6px;border-radius:15px;background:var(--convex);border:1px solid var(--edge);box-shadow:var(--raised-xs);text-align:left;overflow:hidden}
+.cal-cell.out{opacity:.45}.cal-cell.past .cal-chip{opacity:.6}
+.cal-cell[aria-pressed=true]{background:var(--concave);box-shadow:var(--sunken-sm)}
+.cal-num{font-size:13px;font-weight:550;line-height:1;align-self:flex-start;padding:4px 6px;border-radius:9px}
+.cal-cell.today .cal-num{background:var(--accent);color:#fff}
+.cal-chip{display:block;font-style:normal;font-size:11.5px;line-height:1.25;padding:2px 6px;border-radius:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:color-mix(in srgb,var(--c) 22%,transparent);border-left:3px solid var(--c)}
+.cal-more{font-size:11px;color:var(--muted);padding-left:6px}
+.cal-dots{display:none;gap:3px;flex-wrap:wrap;padding-left:4px}.cal-dots i{width:6px;height:6px;border-radius:50%;background:var(--c)}
+.cal-day{margin-top:18px}
+@media(max-width:700px){.cal-month{gap:4px}.cal-cell{min-height:54px;padding:5px 3px;border-radius:11px}.cal-chip,.cal-more{display:none}.cal-dots{display:flex}.cal-nav h2{min-width:0;font-size:16px}}
 .bin-date{display:grid;place-items:center;width:46px;flex:none;line-height:1.05}
 .bin-date b{font-size:21px;font-weight:450;letter-spacing:-.04em}
 .bin-date small{font-size:11px;color:var(--muted);text-transform:uppercase;margin:0}
@@ -1061,7 +1079,7 @@ const EN = {
   'Kolejne terminy pojawią się, gdy rada je opublikuje.':'More dates will appear once the council publishes them.','Najbliższe terminy dla każdego kosza':'Next date for each bin','Nadchodzące odbiory':'Upcoming collections','Źródło':'Source',
   // pogoda
   'z kierunku {d}':'from {d}','wg prognozy na tę godzinę':'from the forecast for this hour','Wiatr':'Wind','Kierunek':'Direction','Wilgotność':'Humidity','Punkt rosy':'Dew point','Ciśnienie':'Pressure','Zachmurzenie':'Cloud cover','Indeks UV':'UV index','Widoczność':'Visibility',
-  'Słońce':'Sun','wschód':'sunrise','zachód':'sunset','Wschód':'Sunrise','Zachód':'Sunset','Dziś':'Today','Jutro':'Tomorrow','Kalendarz':'Calendar','cały dzień':'all day','teraz':'now','wydarzenie':'event','wydarzenia':'events','wydarzeń':'events','{x} w najbliższych {d} dniach':'{x} in the next {d} days','Brak wydarzeń w najbliższych {d} dniach.':'No events in the next {d} days.','Ukryj szczegóły wydarzeń':'Hide event details','Wczytuję kalendarz…':'Loading the calendar…','Brak odczytu: {n} z {m} kalendarzy':'No reading: {n} of {m} calendars','Brak odczytu kalendarza z Home Assistant.':'Could not read the calendar from Home Assistant.','Czekam na prognozę z Home Assistant…':'Waiting for the forecast from Home Assistant…','Prognoza niedostępna w Home Assistant.':'Forecast unavailable in Home Assistant.','Najbliższe godziny':'Next hours','Kolejne dni':'Next days',
+  'Słońce':'Sun','wschód':'sunrise','zachód':'sunset','Wschód':'Sunrise','Zachód':'Sunset','Dziś':'Today','Jutro':'Tomorrow','Kalendarz':'Calendar','cały dzień':'all day','teraz':'now','wydarzenie':'event','wydarzenia':'events','wydarzeń':'events','{x} w najbliższych {d} dniach':'{x} in the next {d} days','Brak wydarzeń w najbliższych {d} dniach.':'No events in the next {d} days.','Ukryj szczegóły wydarzeń':'Hide event details','Lista':'List','Widok kalendarza':'Calendar view','Poprzedni miesiąc':'Previous month','Następny miesiąc':'Next month','Brak wydarzeń tego dnia.':'No events on this day.','+{n} więcej':'+{n} more','Wczytuję kalendarz…':'Loading the calendar…','Brak odczytu: {n} z {m} kalendarzy':'No reading: {n} of {m} calendars','Brak odczytu kalendarza z Home Assistant.':'Could not read the calendar from Home Assistant.','Czekam na prognozę z Home Assistant…':'Waiting for the forecast from Home Assistant…','Prognoza niedostępna w Home Assistant.':'Forecast unavailable in Home Assistant.','Najbliższe godziny':'Next hours','Kolejne dni':'Next days',
   'Brak encji pogody w Home Assistant.':'No weather entity in Home Assistant.',
   // ogrzewanie
   'brak połączenia':'offline','grzeje – kocioł pracuje':'heating – boiler on','temperatura osiągnięta':'temperature reached','zawór {v}otwarty – grzeje':'valve {v}open – heating','zawór {v}otwarty – czeka na kocioł':'valve {v}open – waiting for the boiler','zawór zamknięty':'valve closed',
@@ -5404,13 +5422,134 @@ class AuraDomu extends HTMLElement {
     return this.calendarDetailsHidden;
   }
 
+  // widok zakładki: lista (domyślnie) albo siatka miesiąca; wybór zapamiętany na tym ekranie, `calendar.view: month` ustawia domyślny
+  calView() {
+    if (this.calViewPref === undefined) {
+      try { this.calViewPref = localStorage.getItem('aura-domu:calendar-view'); }
+      catch { this.calViewPref = null; }
+    }
+    const v = this.calViewPref || this.config?.calendar?.view;
+    return v === 'month' ? 'month' : 'list';
+  }
+  // pierwszy dzień tygodnia: 1 = poniedziałek … 7 = niedziela; `calendar.week_start: sunday|monday`, inaczej z języka karty
+  calWeekStart() {
+    const w = String(this.config?.calendar?.week_start || '').toLowerCase();
+    if (w === 'sunday') return 7;
+    if (w === 'monday') return 1;
+    try { const l = new Intl.Locale(loc()), info = l.getWeekInfo?.() || l.weekInfo; if (info?.firstDay) return info.firstDay; } catch {}
+    return 1;
+  }
+  calMonth() {
+    if (!/^\d{4}-\d{2}$/.test(this.calMonthKey || '')) this.calMonthKey = this.dayKey(Date.now()).slice(0,7);
+    return this.calMonthKey;
+  }
+  calShiftMonth(n) {
+    const [y,m] = this.calMonth().split('-').map(Number);
+    this.calMonthKey = new Date(Date.UTC(y,m - 1 + n,1)).toISOString().slice(0,7);
+    this.calDaySel = null;
+  }
+  // dni RRRR-MM-DD widoczne w siatce: pełne tygodnie od pierwszego do ostatniego dnia miesiąca
+  calGrid(mk) {
+    const [y,m] = mk.split('-').map(Number);
+    const dow = new Date(Date.UTC(y,m - 1,1)).getUTCDay() || 7;
+    const back = (dow - this.calWeekStart() + 7) % 7, len = new Date(Date.UTC(y,m,0)).getUTCDate();
+    const start = Date.UTC(y,m - 1,1 - back);
+    return Array.from({length:Math.ceil((back + len) / 7) * 7},(_,i)=>new Date(start + i * 864e5).toISOString().slice(0,10));
+  }
+  async loadCalendarMonth(mk) {
+    const ids = this.calIds(), key = `${ids.map(x=>x.entity).join(',')}|${mk}`;
+    this.calMonths = this.calMonths || {};
+    const got = this.calMonths[mk];
+    if (!ids.length || !this._hass?.callApi || this.calMonthBusy === key || (got && got.key === key && Date.now() - got.at < 10 * 60e3)) return;
+    this.calMonthBusy = key;
+    const grid = this.calGrid(mk);
+    // doba zapasu z obu stron, tak jak w liście: dni liczymy potem w strefie czasowej HA
+    const a = new Date(Date.parse(grid[0]) - 864e5), b = new Date(Date.parse(grid[grid.length - 1]) + 2 * 864e5);
+    let failed = 0;
+    const res = await Promise.all(ids.map((x,i)=>Promise.resolve(this._hass.callApi('GET',`calendars/${x.entity}?start=${encodeURIComponent(a.toISOString())}&end=${encodeURIComponent(b.toISOString())}`))
+      .then(list=>(Array.isArray(list) ? list : []).map(ev=>({...ev,cal:x,ci:i}))).catch(()=>{ failed++; return []; })));
+    this.calMonths[mk] = {key,events:res.flat(),failed,total:ids.length,at:Date.now()};
+    if (this.calMonthBusy === key) this.calMonthBusy = null;
+    this.queue();
+  }
+  // wydarzenia miesiąca pogrupowane po dniu; wielodniowe trafiają do każdego swojego dnia
+  calMonthDays(mk) {
+    void this.loadCalendarMonth(mk);
+    const got = this.calMonths?.[mk];
+    if (!got || got.key !== `${this.calIds().map(x=>x.entity).join(',')}|${mk}`) return null;
+    const by = new Map(), step = (k,n)=>new Date(Date.parse(k) + n * 864e5).toISOString().slice(0,10);
+    for (const raw of got.events) {
+      const allDay = Boolean(raw.start?.date && !raw.start?.dateTime);
+      let ev, first, last;
+      if (allDay) {
+        first = String(raw.start.date).slice(0,10);
+        const end = String(raw.end?.date || raw.start.date).slice(0,10);
+        last = end > first ? step(end,-1) : first;
+        ev = {...raw,allDay,t:null,k:first};
+      } else {
+        const t = Date.parse(raw.start?.dateTime), te = Date.parse(raw.end?.dateTime || raw.start?.dateTime);
+        if (!Number.isFinite(t)) continue;
+        first = this.dayKey(t); last = Number.isFinite(te) && te > t ? this.dayKey(te - 1) : first;
+        ev = {...raw,allDay,t,te:Number.isFinite(te) ? te : t,k:first};
+      }
+      for (let d = first, n = 0; d <= last && n < 62; d = step(d,1), n++) { if (!by.has(d)) by.set(d,[]); by.get(d).push(ev); }
+    }
+    for (const list of by.values()) list.sort((a,b)=>(a.allDay ? -1 : b.allDay ? 1 : a.t - b.t));
+    return by;
+  }
+  calColor(ev,hidden) {
+    const colors = ['#e68768','#5b8def','#3fae7a','#b07ad6','#d4a13a','#4fb3bf'];
+    if (hidden) return 'var(--accent)';
+    return /^#[0-9a-f]{3,8}$/i.test(String(ev.cal?.color || '')) ? ev.cal.color : colors[(ev.ci || 0) % colors.length];
+  }
+  calRow(ev,hidden) {
+    const calName = hidden ? '' : this.displayText(ev.cal.name || this.row(ev.cal.entity)?.name || ev.cal.entity);
+    const details = [calName,hidden ? '' : ev.location].filter(Boolean).join(' · ');
+    const live = !hidden && !ev.allDay && ev.t <= Date.now() && !(ev.te <= Date.now());
+    const time = ev.allDay ? `<b>${escapeHTML(T('cały dzień'))}</b>` : `<b>${escapeHTML(this.time(ev.t))}</b><small>${escapeHTML(this.time(ev.te))}</small>`;
+    return `<div class="bin-row cal-row${live ? ' soon' : ''}"><span class="cal-time">${time}</span>${hidden ? '' : `<i class="cal-dot" style="--c:${this.calColor(ev)}"></i>`}<div><b>${escapeHTML(ev.summary || '—')}</b>${details ? `<small>${escapeHTML(details)}</small>` : ''}</div>${live ? `<span class="when">${escapeHTML(T('teraz'))}</span>` : ''}</div>`;
+  }
+  calDayTitle(k) {
+    const n = this.dayDiff(k);
+    return n === 0 ? T('Dziś') : n === 1 ? T('Jutro') : cap(this.binDate(k,{weekday:'long',day:'numeric',month:'long'}));
+  }
+  calBar(view) {
+    const opt = (v,label)=>`<button class="preset" data-act="cal-view" data-val="${v}" aria-pressed="${view === v}">${escapeHTML(T(label))}</button>`;
+    let nav = '';
+    if (view === 'month') {
+      const mk = this.calMonth(), title = cap(this.binDate(`${mk}-15`,{month:'long',year:'numeric'}));
+      nav = `<div class="cal-nav"><button class="cal-prev" data-act="cal-month" data-val="-1" aria-label="${escapeHTML(T('Poprzedni miesiąc'))}" title="${escapeHTML(T('Poprzedni miesiąc'))}">${icon('chevUp')}</button><h2>${escapeHTML(title)}</h2><button class="cal-next" data-act="cal-month" data-val="1" aria-label="${escapeHTML(T('Następny miesiąc'))}" title="${escapeHTML(T('Następny miesiąc'))}">${icon('chevUp')}</button><button class="cal-today" data-act="cal-month" data-val="0">${escapeHTML(T('Dziś'))}</button></div>`;
+    }
+    return `<div class="cal-bar"><div class="modes" role="group" aria-label="${escapeHTML(T('Widok kalendarza'))}">${opt('list','Lista')}${opt('month','Miesiąc')}</div>${nav}</div>`;
+  }
+  calMonthHTML(hidden) {
+    const mk = this.calMonth(), days = this.calMonthDays(mk);
+    if (!days) return `<p class="empty">${escapeHTML(T('Wczytuję kalendarz.'))}</p>`;
+    const grid = this.calGrid(mk), today = this.dayKey(Date.now()), got = this.calMonths?.[mk] || {};
+    const sel = grid.includes(this.calDaySel) ? this.calDaySel : today.slice(0,7) === mk ? today : `${mk}-01`;
+    const head = grid.slice(0,7).map(k=>`<span class="cal-wd">${escapeHTML(this.binDate(k,{weekday:'short'}).replace('.',''))}</span>`).join('');
+    const cells = grid.map(k=>{
+      const evs = days.get(k) || [], shown = evs.slice(0,3);
+      const chips = shown.map(ev=>`<i class="cal-chip" style="--c:${this.calColor(ev,hidden)}">${escapeHTML(`${ev.allDay || ev.k !== k ? '' : `${this.time(ev.t)} `}${ev.summary || '—'}`)}</i>`).join('');
+      const more = evs.length > 3 ? `<span class="cal-more">${escapeHTML(T('+{n} więcej',{n:evs.length - 3}))}</span>` : '';
+      const dots = evs.length ? `<span class="cal-dots">${evs.slice(0,4).map(ev=>`<i style="--c:${this.calColor(ev,hidden)}"></i>`).join('')}</span>` : '';
+      const cls = ['cal-cell',k.slice(0,7) !== mk ? 'out' : '',k === today ? 'today' : '',k < today ? 'past' : ''].filter(Boolean).join(' ');
+      const label = `${cap(this.binDate(k,{weekday:'long',day:'numeric',month:'long'}))}${evs.length ? ` · ${plN(evs.length,'wydarzenie','wydarzenia','wydarzeń')}` : ''}`;
+      return `<button class="${cls}" data-act="cal-day" data-val="${k}" aria-pressed="${k === sel}" aria-label="${escapeHTML(label)}"><span class="cal-num">${Number(k.slice(8))}</span>${chips}${more}${dots}</button>`;
+    }).join('');
+    const warn = got.failed ? `<p class="empty">${escapeHTML(T('Brak odczytu: {n} z {m} kalendarzy',{n:got.failed,m:got.total}))}</p>` : '';
+    const dayEvs = days.get(sel) || [];
+    const rows = dayEvs.length ? `<div class="bin-rows cal-list">${dayEvs.map(ev=>this.calRow(ev,hidden)).join('')}</div>` : `<p class="empty">${escapeHTML(T('Brak wydarzeń tego dnia.'))}</p>`;
+    return `${warn}<div class="cal-month">${head}${cells}</div><div class="cal-day">${this.block(this.calDayTitle(sel),'calendar',rows)}</div>`;
+  }
+
   renderCalendar() {
     const hidden = this.hideCalendarDetails();
-    const list = this.calEventsSorted(), days = this.calDays();
+    const list = this.calEventsSorted(), days = this.calDays(), view = this.calView(), bar = this.calBar(view);
     if (!list) {
       const loading = T('Wczytuję kalendarz.');
       this.renderPageScene('calendar','Następne wydarzenie',loading);
-      this.setHTML('#calendar-body',`<p class="empty">${loading}</p>`);
+      this.setHTML('#calendar-body',view === 'month' ? bar + this.calMonthHTML(hidden) : `${bar}<p class="empty">${loading}</p>`);
       return;
     }
     const total = this.calIds().length, failed = this.calFailed || 0;
@@ -5421,24 +5560,12 @@ class AuraDomu extends HTMLElement {
     const eventCount = list.length ? T('{x} w najbliższych {d} dniach',{x:plN(list.length,'wydarzenie','wydarzenia','wydarzeń'),d:days}) : '';
     this.renderPageScene('calendar','Następne wydarzenie',first ? (first.allDay ? date : this.time(first.t)) : T(failed && failed === total ? 'Brak odczytu' : 'Brak kolejnych wydarzeń'),
       first?.summary || '',[['calendar',first && !first.allDay ? date : ''],['calendar',eventCount],['clock',warn]],Boolean(first));
-    if (!list.length) { this.setHTML('#calendar-body',`<p class="empty">${failed === total ? T('Brak odczytu kalendarza z Home Assistant.') : T('Brak wydarzeń w najbliższych {d} dniach.',{d:days})}</p>`); return; }
-    const colors = ['#e68768','#5b8def','#3fae7a','#b07ad6','#d4a13a','#4fb3bf'];
+    if (view === 'month') { this.setHTML('#calendar-body',bar + this.calMonthHTML(hidden)); return; }
+    if (!list.length) { this.setHTML('#calendar-body',`${bar}<p class="empty">${failed === total ? T('Brak odczytu kalendarza z Home Assistant.') : T('Brak wydarzeń w najbliższych {d} dniach.',{d:days})}</p>`); return; }
     const by = new Map();
     list.forEach(ev=>{ if (!by.has(ev.k)) by.set(ev.k,[]); by.get(ev.k).push(ev); });
-    let html = '';
-    for (const [k,evs] of by) {
-      const n = this.dayDiff(k);
-      const title = n === 0 ? T('Dziś') : n === 1 ? T('Jutro') : cap(this.binDate(k,{weekday:'long',day:'numeric',month:'long'}));
-      const rows = evs.map(ev=>{
-        const calName = hidden ? '' : this.displayText(ev.cal.name || this.row(ev.cal.entity)?.name || ev.cal.entity);
-        const details = [calName,hidden ? '' : ev.location].filter(Boolean).join(' · ');
-        const live = !hidden && !ev.allDay && ev.t <= Date.now();
-        const time = ev.allDay ? `<b>${escapeHTML(T('cały dzień'))}</b>` : `<b>${escapeHTML(this.time(ev.t))}</b><small>${escapeHTML(this.time(ev.te))}</small>`;
-        const color = /^#[0-9a-f]{3,8}$/i.test(String(ev.cal.color || '')) ? ev.cal.color : colors[ev.ci % colors.length];
-        return `<div class="bin-row cal-row${live ? ' soon' : ''}"><span class="cal-time">${time}</span>${hidden ? '' : `<i class="cal-dot" style="--c:${color}"></i>`}<div><b>${escapeHTML(ev.summary || '—')}</b>${details ? `<small>${escapeHTML(details)}</small>` : ''}</div>${live ? `<span class="when">${escapeHTML(T('teraz'))}</span>` : ''}</div>`;
-      }).join('');
-      html += this.block(title,'calendar',`<div class="bin-rows cal-list">${rows}</div>`);
-    }
+    let html = bar;
+    for (const [k,evs] of by) html += this.block(this.calDayTitle(k),'calendar',`<div class="bin-rows cal-list">${evs.map(ev=>this.calRow(ev,hidden)).join('')}</div>`);
     this.setHTML('#calendar-body',html);
   }
 
@@ -6254,6 +6381,19 @@ class AuraDomu extends HTMLElement {
     }
     const {go,room,group,index,act,id,step} = button.dataset;
     if (go) this.navigate(go);
+    if (act === 'cal-view') {
+      this.calViewPref = button.dataset.val === 'month' ? 'month' : 'list';
+      try { localStorage.setItem('aura-domu:calendar-view',this.calViewPref); } catch {}
+      this.renderCalendar();
+      return;
+    }
+    if (act === 'cal-month') {
+      const n = Number(button.dataset.val);
+      if (n) this.calShiftMonth(n); else { this.calMonthKey = null; this.calDaySel = null; }
+      this.renderCalendar();
+      return;
+    }
+    if (act === 'cal-day') { this.calDaySel = button.dataset.val; this.renderCalendar(); return; }
     if (act === 'calendar-details') {
       this.calendarDetailsHidden = !this.hideCalendarDetails();
       try { localStorage.setItem('aura-domu:calendar-details-hidden',String(this.calendarDetailsHidden)); } catch {}

@@ -924,6 +924,12 @@
     "Reset zaczyna liczenie kosztów i zużycia od teraz. Ceny, czujniki i historia w Home Assistant zostają.": "Reset začne počítat náklady a spotřebu od teď. Ceny, senzory a historie v Home Assistantu zůstanou.",
     "Stuknij ponownie, aby wyzerować": "Klepněte znovu pro vynulování",
     "Zeruj naliczanie": "Vynulovat počítání",
-    "Przywróć pełne okresy": "Obnovit celá období"
+    "Przywróć pełne okresy": "Obnovit celá období",
+    "Lista": "Seznam",
+    "Widok kalendarza": "Zobrazení kalendáře",
+    "Poprzedni miesiąc": "Předchozí měsíc",
+    "Następny miesiąc": "Další měsíc",
+    "Brak wydarzeń tego dnia.": "V tento den nejsou žádné události.",
+    "+{n} więcej": "+{n} další"
   }
 }

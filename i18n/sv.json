@@ -896,7 +896,13 @@
     "Reset zaczyna liczenie kosztów i zużycia od teraz. Ceny, czujniki i historia w Home Assistant zostają.": "En återställning börjar räkna kostnader och förbrukning från och med nu. Priser, sensorer och historik i Home Assistant behålls.",
     "Stuknij ponownie, aby wyzerować": "Tryck igen för att nollställa",
     "Zeruj naliczanie": "Nollställ beräkningen",
-    "Przywróć pełne okresy": "Återställ fullständiga perioder"
+    "Przywróć pełne okresy": "Återställ fullständiga perioder",
+    "Lista": "Lista",
+    "Widok kalendarza": "Kalendervy",
+    "Poprzedni miesiąc": "Föregående månad",
+    "Następny miesiąc": "Nästa månad",
+    "Brak wydarzeń tego dnia.": "Inga händelser den här dagen.",
+    "+{n} więcej": "+{n} till"
   },
   "countries": {
     "Australia": "Australien",

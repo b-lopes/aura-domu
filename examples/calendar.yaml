@@ -5,6 +5,8 @@
 type: custom:aura-domu
 calendar:
   days: 14                       # ile dni do przodu (1–60) / how many days ahead
+  view: month                    # list (domyślnie / default) albo / or month
+  week_start: sunday             # monday / sunday (domyślnie z języka / default from the language)
   entities:
     - entity: calendar.rodzina   # Google / CalDAV / Local Calendar…
       name: Rodzina              # opcjonalnie / optional

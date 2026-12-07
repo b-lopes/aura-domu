@@ -922,6 +922,12 @@
     "Reset zaczyna liczenie kosztów i zużycia od teraz. Ceny, czujniki i historia w Home Assistant zostają.": "Een reset telt kosten en verbruik vanaf nu. Prijzen, sensoren en de geschiedenis in Home Assistant blijven.",
     "Stuknij ponownie, aby wyzerować": "Tik nogmaals om te resetten",
     "Zeruj naliczanie": "Telling resetten",
-    "Przywróć pełne okresy": "Volledige periodes herstellen"
+    "Przywróć pełne okresy": "Volledige periodes herstellen",
+    "Lista": "Lijst",
+    "Widok kalendarza": "Kalenderweergave",
+    "Poprzedni miesiąc": "Vorige maand",
+    "Następny miesiąc": "Volgende maand",
+    "Brak wydarzeń tego dnia.": "Geen afspraken op deze dag.",
+    "+{n} więcej": "+{n} meer"
   }
 }

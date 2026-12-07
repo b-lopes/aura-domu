@@ -896,6 +896,12 @@
     "Reset zaczyna liczenie kosztów i zużycia od teraz. Ceny, czujniki i historia w Home Assistant zostają.": "Une remise à zéro recommence le calcul des coûts et de la consommation à partir de maintenant. Les prix, les capteurs et l’historique dans Home Assistant sont conservés.",
     "Stuknij ponownie, aby wyzerować": "Touchez de nouveau pour remettre à zéro",
     "Zeruj naliczanie": "Remettre à zéro le calcul",
-    "Przywróć pełne okresy": "Rétablir les périodes complètes"
+    "Przywróć pełne okresy": "Rétablir les périodes complètes",
+    "Lista": "Liste",
+    "Widok kalendarza": "Affichage du calendrier",
+    "Poprzedni miesiąc": "Mois précédent",
+    "Następny miesiąc": "Mois suivant",
+    "Brak wydarzeń tego dnia.": "Aucun événement ce jour-là.",
+    "+{n} więcej": "+{n} de plus"
   }
 }

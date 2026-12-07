@@ -1,0 +1,130 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {loadCard} from './harness.mjs';
+
+const cal = {entity:'calendar.home', name:'Home', color:'#5b8def'};
+const work = {entity:'calendar.work', name:'Work'};
+
+// karta z miesiącem grudzień 2026 i wczytanymi wydarzeniami, bez zapytań do HA
+const monthCard = (AuraDomu, events, config = {}) => {
+  const card = new AuraDomu();
+  card.config = config;
+  card._hass = {config:{time_zone:'America/Sao_Paulo'}, states:{}};
+  card.calIds = () => [cal, work];
+  card.calMonthKey = '2026-12';
+  card.calMonths = {'2026-12':{key:'calendar.home,calendar.work|2026-12', events, failed:0, total:2, at:Date.now()}};
+  card.queue = () => {};
+  card.row = () => null;
+  return card;
+};
+
+test('month grid covers whole weeks and follows the week start', () => {
+  const {AuraDomu} = loadCard();
+  const card = monthCard(AuraDomu, [], {calendar:{week_start:'monday'}});
+  const monday = card.calGrid('2026-12');
+  // 1 grudnia 2026 to wtorek: tydzień od poniedziałku 30 listopada
+  assert.equal(monday[0], '2026-11-30');
+  assert.equal(monday.length % 7, 0);
+  assert.ok(monday.includes('2026-12-31'));
+  assert.equal(monday.at(-1), '2027-01-03');
+
+  card.config = {calendar:{week_start:'sunday'}};
+  const sunday = card.calGrid('2026-12');
+  assert.equal(sunday[0], '2026-11-29');
+  assert.equal(sunday.at(-1), '2027-01-02');
+
+  // luty 2027 zaczyna się w poniedziałek: dokładnie 4 tygodnie
+  card.config = {calendar:{week_start:'monday'}};
+  assert.deepEqual([card.calGrid('2027-02')[0], card.calGrid('2027-02').length], ['2027-02-01', 28]);
+});
+
+test('month view spreads multi-day events over each day, all-day first', () => {
+  const {AuraDomu} = loadCard();
+  const events = [
+    {summary:'Trip', start:{date:'2026-12-10'}, end:{date:'2026-12-13'}, cal, ci:0},
+    {summary:'Dinner', start:{dateTime:'2026-12-11T20:00:00-03:00'}, end:{dateTime:'2026-12-11T22:00:00-03:00'}, cal:work, ci:1},
+    {summary:'Night shift', start:{dateTime:'2026-12-14T22:00:00-03:00'}, end:{dateTime:'2026-12-15T06:00:00-03:00'}, cal:work, ci:1},
+    {summary:'Ends at midnight', start:{dateTime:'2026-12-16T20:00:00-03:00'}, end:{dateTime:'2026-12-17T00:00:00-03:00'}, cal, ci:0},
+  ];
+  const days = monthCard(AuraDomu, events).calMonthDays('2026-12');
+  const titles = k => Array.from(days.get(k) || [], e=>e.summary);
+  // koniec całodniowego wydarzenia jest wyłączny
+  assert.deepEqual(titles('2026-12-10'), ['Trip']);
+  assert.deepEqual(titles('2026-12-11'), ['Trip','Dinner']);
+  assert.deepEqual(titles('2026-12-12'), ['Trip']);
+  assert.deepEqual(titles('2026-12-13'), []);
+  // wydarzenie przez północ pojawia się w obu dniach, a kończące się o północy tylko w swoim
+  assert.deepEqual(titles('2026-12-14'), ['Night shift']);
+  assert.deepEqual(titles('2026-12-15'), ['Night shift']);
+  assert.deepEqual(titles('2026-12-16'), ['Ends at midnight']);
+  assert.deepEqual(titles('2026-12-17'), []);
+});
+
+test('month view renders the grid, the overflow and the selected day', () => {
+  const {AuraDomu} = loadCard();
+  const many = Array.from({length:5},(_,i)=>({summary:`Meeting ${i + 1}`, start:{dateTime:`2026-12-21T${String(9 + i).padStart(2,'0')}:00:00-03:00`}, end:{dateTime:`2026-12-21T${String(10 + i).padStart(2,'0')}:00:00-03:00`}, cal:work, ci:1}));
+  const card = monthCard(AuraDomu, [{summary:'Holiday', start:{date:'2026-12-25'}, end:{date:'2026-12-26'}, cal, ci:0}, ...many], {calendar:{week_start:'monday'}});
+  let html;
+  card.setHTML = (_target, value) => { html = value; };
+  card.calEventsSorted = () => [];
+  card.calViewPref = 'month';
+  card.calDaySel = '2026-12-21';
+  card.renderCalendar();
+
+  assert.equal((html.match(/class="cal-cell/g) || []).length, 35);
+  assert.match(html, /data-act="cal-view" data-val="month" aria-pressed="true"/);
+  assert.match(html, /data-act="cal-month" data-val="-1"/);
+  assert.match(html, /grudzień 2026/i);
+  // trzy wydarzenia w komórce, reszta jako „+2”
+  assert.match(html, /\+2 więcej/);
+  assert.match(html, /style="--c:#5b8def">Holiday</);
+  // wybrany dzień: pełna lista pięciu spotkań pod siatką
+  assert.match(html, /data-val="2026-12-21" aria-pressed="true"/);
+  const day = html.slice(html.indexOf('class="cal-day"'));
+  assert.equal((day.match(/class="bin-row cal-row/g) || []).length, 5);
+  assert.match(day, /Meeting 5/);
+
+  card.calDaySel = '2026-12-22';
+  card.renderCalendar();
+  assert.match(html.slice(html.indexOf('class="cal-day"')), /Brak wydarzeń tego dnia\./);
+});
+
+test('the view switch is remembered on this screen and month arrows move the grid', () => {
+  const {AuraDomu} = loadCard();
+  const card = monthCard(AuraDomu, []);
+  let html;
+  card.setHTML = (_target, value) => { html = value; };
+  card.calEventsSorted = () => [];
+  const press = (act, val) => card.click({target:{closest:sel => sel === 'button' ? {dataset:{act, val}} : null}});
+
+  assert.equal(card.calView(), 'list');
+  press('cal-view','month');
+  assert.equal(card.calView(), 'month');
+  assert.match(html, /class="cal-month"/);
+
+  press('cal-month','1');
+  assert.equal(card.calMonthKey, '2027-01');
+  press('cal-month','-1');
+  press('cal-month','-1');
+  assert.equal(card.calMonthKey, '2026-11');
+  press('cal-month','0');
+  assert.equal(card.calMonth(), card.dayKey(Date.now()).slice(0,7));
+
+  // nowa karta na tym samym ekranie pamięta widok miesiąca
+  const again = new AuraDomu();
+  again.config = {};
+  assert.equal(again.calView(), 'month');
+  press('cal-view','list');
+  const third = new AuraDomu();
+  third.config = {calendar:{view:'month'}};
+  assert.equal(third.calView(), 'list');
+});
+
+test('calendar.view: month sets the default view', () => {
+  const {AuraDomu} = loadCard();
+  const card = new AuraDomu();
+  card.config = {calendar:{view:'month'}};
+  assert.equal(card.calView(), 'month');
+  card.config = {calendar:{view:'nonsense'}};
+  assert.equal(card.calView(), 'list');
+});
