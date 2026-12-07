@@ -932,7 +932,9 @@
     "Pokazywane kalendarze": "Angezeigte Kalender",
     "Wybór zapisuje się na koncie Home Assistant i działa na wszystkich urządzeniach.": "Die Auswahl wird in deinem Home-Assistant-Konto gespeichert und gilt auf allen Geräten.",
     "Tytuły zakładek": "Seitentitel",
-    "Pokazane": "Angezeigt"
+    "Pokazane": "Angezeigt",
+    "Przeciągnij bloki, aby zmienić kolejność": "Ziehe die Blöcke, um sie neu anzuordnen",
+    "Zmień kolejność bloków": "Blöcke neu anordnen"
   },
   "Wszystkie światła zgaszone": "Alle Lichter aus",
   "Średnia temperatura": "Durchschnittstemperatur",

@@ -933,7 +933,9 @@
     "Pokazywane kalendarze": "Calendare afișate",
     "Wybór zapisuje się na koncie Home Assistant i działa na wszystkich urządzeniach.": "Alegerea se salvează în contul Home Assistant și se aplică pe toate dispozitivele.",
     "Tytuły zakładek": "Titlurile paginilor",
-    "Pokazane": "Afișate"
+    "Pokazane": "Afișate",
+    "Przeciągnij bloki, aby zmienić kolejność": "Trageți blocurile pentru a le reordona",
+    "Zmień kolejność bloków": "Reordonează blocurile"
   },
   "Wszystkie światła zgaszone": "Toate luminile sunt stinse",
   "Średnia temperatura": "Temperatură medie",

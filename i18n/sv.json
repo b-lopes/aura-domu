@@ -906,7 +906,9 @@
     "Pokazywane kalendarze": "Kalendrar som visas",
     "Wybór zapisuje się na koncie Home Assistant i działa na wszystkich urządzeniach.": "Valet sparas i ditt Home Assistant-konto och gäller på alla dina enheter.",
     "Tytuły zakładek": "Sidrubriker",
-    "Pokazane": "Visas"
+    "Pokazane": "Visas",
+    "Przeciągnij bloki, aby zmienić kolejność": "Dra blocken för att ändra ordningen",
+    "Zmień kolejność bloków": "Ändra ordning på block"
   },
   "countries": {
     "Australia": "Australien",

@@ -139,3 +139,12 @@ test('treść wyższa niż miejsce: ciaśniejszy układ zamiast kart poza ekrane
   roomy.c.fitHome(true);
   assert.equal(roomy.attrs.has('data-fit'), false);
 });
+
+test('kolejność bloków zakładek: zły zapis nie psuje, każda zakładka z blokami ma swój kontener', () => {
+  for (const bad of ['{zepsute', 'null', '5', '[]', '"x"']) assert.equal(Object.keys(card({},{blocks:bad}).c.blockPrefs()).length, 0, bad);
+  const {c} = card({},{blocks:'{"#weather-body":["h:Next days","l:Wind"]}'});
+  assert.deepEqual(Array.from(c.blockPrefs()['#weather-body']), ['h:Next days','l:Wind']);
+  for (const page of ['rooms','climate','heating','covers','media','weather','calendar','energy','bins','f1']) assert.ok(c.arrangeSelector(page), page);
+  assert.equal(c.arrangeSelector('settings'), undefined);
+  assert.equal(c.arrangeSelector('home'), undefined);
+});

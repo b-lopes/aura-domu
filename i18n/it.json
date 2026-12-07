@@ -935,6 +935,8 @@
     "Pokazywane kalendarze": "Calendari mostrati",
     "Wybór zapisuje się na koncie Home Assistant i działa na wszystkich urządzeniach.": "La scelta viene salvata nel tuo account Home Assistant e vale su tutti i dispositivi.",
     "Tytuły zakładek": "Titoli delle pagine",
-    "Pokazane": "Mostrati"
+    "Pokazane": "Mostrati",
+    "Przeciągnij bloki, aby zmienić kolejność": "Trascina i blocchi per riordinarli",
+    "Zmień kolejność bloków": "Riordina i blocchi"
   }
 }

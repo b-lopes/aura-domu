@@ -932,6 +932,8 @@
     "Pokazywane kalendarze": "Getoonde agenda's",
     "Wybór zapisuje się na koncie Home Assistant i działa na wszystkich urządzeniach.": "De keuze wordt opgeslagen in je Home Assistant-account en geldt op al je apparaten.",
     "Tytuły zakładek": "Paginatitels",
-    "Pokazane": "Getoond"
+    "Pokazane": "Getoond",
+    "Przeciągnij bloki, aby zmienić kolejność": "Sleep de blokken om ze te herschikken",
+    "Zmień kolejność bloków": "Blokken herschikken"
   }
 }

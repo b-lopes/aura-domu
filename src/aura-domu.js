@@ -887,6 +887,13 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 /* Rozmiar ilustracji jest ustawieniem widoku na tym urządzeniu. */
 .page-hero-head{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .page-hero-head .page-title{min-width:0}
+.arrange-bar{position:sticky;top:8px;z-index:20;display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:10px 12px 10px 16px;border-radius:18px;background:var(--convex);border:1px solid var(--edge);box-shadow:var(--raised-sm,var(--raised-xs))}
+.arrange-bar>span{flex:1;display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px}.arrange-bar svg{width:16px;height:16px}
+.arrange-bar .primary{color:var(--accent)}
+[data-arrange] .movable{position:relative;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;outline:1.5px dashed color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:6px;border-radius:18px;transition:outline-color .2s}
+[data-arrange] .movable *{pointer-events:none}
+[data-arrange] .movable.dragging{cursor:grabbing;z-index:15;opacity:.92;outline-color:var(--accent);transition:none}
+[data-arrange] .movable+.movable{margin-top:22px}
 [data-titles="hidden"] .inner:not(#room) > .page-title,[data-titles="hidden"] .page-hero-head .page-title{display:none}
 [data-titles="hidden"] .page-hero-head{height:0;margin:0}
 [data-titles="hidden"] .page-hero-tools{position:absolute;top:14px;right:14px}
@@ -1062,7 +1069,7 @@ const EN = {
   'Nic nie gra':'Nothing playing',
   'Gra: {n}':'Playing: {n}',
   'Następne wydarzenie':'Next event',
-  'Brak kolejnych wydarzeń':'No upcoming events','Tytuły zakładek':'Page titles','Pokazane':'Shown',
+  'Brak kolejnych wydarzeń':'No upcoming events','Tytuły zakładek':'Page titles','Przeciągnij bloki, aby zmienić kolejność':'Drag the blocks to reorder them','Zmień kolejność bloków':'Reorder blocks','Pokazane':'Shown',
   'Najbliższy odbiór':'Next collection',
   'Brak nadchodzących odbiorów':'No upcoming collections',
   'Wygląd Aury':'Aura appearance',
@@ -1443,6 +1450,10 @@ const notLight = row => {
 const strList = v => (Array.isArray(v) ? v : v ? [v] : []).filter(x=>typeof x === 'string');
 const listOf = value => (Array.isArray(value) ? value : value ? [value] : []).map(item=>typeof item === 'string' ? {entity:item} : item).filter(item=>item && typeof item.entity === 'string');
 const pages = {home:'', rooms:'pokoje', climate:'klimat', heating:'ogrzewanie', covers:'rolety', media:'multimedia', weather:'pogoda', calendar:'kalendarz', energy:'energia', security:'ochrona', bins:'kosze', f1:'f1', settings:'ustawienia'};
+// bloki zakładek, które można przestawiać (przeciągnij i upuść): kontener → zakładka; `only` = tylko elementy z data-block
+const BLOCK_PAGES = {'#all-rooms':{page:'rooms'},'#climate-body':{page:'climate'},'#heating-body':{page:'heating'},'#covers-body':{page:'covers'},
+  '#media-body':{page:'media'},'#weather-body':{page:'weather'},'#calendar-body':{page:'calendar',only:true},'#energy-body':{page:'energy'},'#bins-body':{page:'bins'},'#f1-body':{page:'f1'}};
+const BLOCK_PINNED = '.sizeable-hero,.weather-hero,.note-line,.cal-bar,.rooms-head,.heat-top,.empty,.intro,.arrange-bar';
 const resizableHeroTabs = ['rooms','climate','covers','heating','media','weather','calendar','energy','bins','f1','settings'];
 const heroSizes = {large:['Duży','sun'], small:['Mały','more'], hidden:['Ukryty','power']};
 
@@ -2141,6 +2152,10 @@ class AuraDomu extends HTMLElement {
     });
     this.root.addEventListener('pointerdown',ev => { if (ev.target.matches?.('.dim, .cover-pos')) this.dragging = true; });
     this.root.addEventListener('pointermove',ev => this.lightTile(ev),{passive:true});
+    this.root.addEventListener('pointerdown',ev => this.blockDown(ev));
+    // przenoszenie bloku w DOM zrywa przechwycenie wskaźnika, więc ruch i puszczenie słuchamy na oknie
+    this.onBlockMove = ev => this.blockMove(ev);
+    this.onBlockUp = ev => this.blockUp(ev);
     this.root.addEventListener('pointerout',ev => {
       if (this.litTile && (!ev.relatedTarget || !this.litTile.contains(ev.relatedTarget))) this.resetTileLight();
     });
@@ -2212,8 +2227,11 @@ class AuraDomu extends HTMLElement {
     const inside = focus && container.contains(focus), key = inside && focus.dataset.id;
     const act = inside && !key && focus.dataset.act, val = act && focus.dataset.val;
     if (this.litTile && container.contains(this.litTile)) this.resetTileLight();
+    // nie przerywaj przeciągania bloku
+    if (this.dragBlock && container.contains(this.dragBlock.el)) return;
     this.signatures[selector] = value;
     container.innerHTML = value;
+    if (BLOCK_PAGES[selector]) this.orderBlocks(selector,container);
     if (key) [...container.querySelectorAll('[data-id]')].find(el => el.dataset.id === key && el.dataset.act === focus.dataset.act && el.dataset.step === focus.dataset.step && el.dataset.ring === focus.dataset.ring)?.focus({preventScroll:true});
     else if (act) [...container.querySelectorAll('[data-act]')].find(el => el.dataset.act === act && el.dataset.val === val && el.dataset.mode === focus.dataset.mode && el.dataset.tab === focus.dataset.tab)?.focus({preventScroll:true});
   }
@@ -3627,8 +3645,12 @@ class AuraDomu extends HTMLElement {
       const name = item.name || row.name;
       return {id:row.id,name,glyph:item.icon || presetIcon(name),at:Date.parse(row.state) || 0};
     }).filter(Boolean);
-    const recent = list.filter(item=>Date.now() - item.at < 4 * 3600e3).sort((a,b)=>b.at - a.at)[0];
-    const active = this.lastPreset && Date.now() - this.lastPreset.at < 5000 ? this.lastPreset.id : recent?.id;
+    // scena nie ma stanu „włączona”: podświetlenie to tylko krótkie potwierdzenie po włączeniu (tu albo gdziekolwiek w HA)
+    const FLASH = 4000, now = Date.now();
+    const recent = list.filter(item=>now - item.at < FLASH).sort((a,b)=>b.at - a.at)[0];
+    const mine = this.lastPreset && now - this.lastPreset.at < FLASH ? this.lastPreset : null;
+    const active = mine?.id || recent?.id, since = mine?.at || recent?.at;
+    if (active) { clearTimeout(this.presetTimer); this.presetTimer = setTimeout(()=>this.queue(),Math.max(50,FLASH - (now - since) + 50)); }
     return list.map(item=>`<button class="preset" data-act="scene" data-id="${escapeHTML(item.id)}" aria-pressed="${item.id === active}">${icon(item.glyph)}${escapeHTML(this.displayText(item.name))}</button>`).join('');
   }
 
@@ -3940,7 +3962,7 @@ class AuraDomu extends HTMLElement {
     const modes = Object.entries(heroSizes).map(([size,[label,glyph]])=>`<button class="preset" data-act="page-hero-size" data-mode="${size}" aria-pressed="${size === selected}">${icon(glyph)}${T(label)}</button>`).join('');
     return `<div class="page-hero-head"><h1 class="page-title">${T(title)}</h1>
       <details class="page-hero-tools"><summary class="mini" aria-label="${escapeHTML(T('Dostosuj'))}">${icon('settings')}</summary>
-      <div class="modes page-hero-options" role="group" aria-label="${escapeHTML(T('Obrazek na górze'))}">${modes}</div></details></div>`;
+      <div class="modes page-hero-options" role="group" aria-label="${escapeHTML(T('Obrazek na górze'))}">${modes}</div>${this.arrangeSelector(key) ? `<div class="modes page-hero-options"><button class="preset" data-act="arrange">${icon('more')}${T('Zmień kolejność bloków')}</button></div>` : ''}</details></div>`;
   }
 
   renderPageScene(key, label, value, note = '', chips = [], active = false) {
@@ -5630,7 +5652,7 @@ class AuraDomu extends HTMLElement {
     const dayEvs = days.get(sel) || [];
     const rows = dayEvs.length ? `<div class="bin-rows cal-list">${dayEvs.map(ev=>this.calRow(ev,hidden)).join('')}</div>` : `<p class="empty">${escapeHTML(T('Brak wydarzeń tego dnia.'))}</p>`;
     // wydarzenia wybranego dnia (domyślnie dziś) na górze, nad przełącznikiem i siatką
-    return `<div class="cal-day top">${this.block(this.calDayTitle(sel),'calendar',rows)}</div>${bar}${warn}<div class="cal-month">${head}${weeks}</div>`;
+    return `<div class="cal-day top" data-block="day">${this.block(this.calDayTitle(sel),'calendar',rows)}</div>${bar}${warn}<div class="cal-month" data-block="month">${head}${weeks}</div>`;
   }
 
   renderCalendar() {
@@ -6425,7 +6447,133 @@ class AuraDomu extends HTMLElement {
     if (!initial) this.render();
   }
 
+  /* ---------- przestawianie bloków zakładek ---------- */
+  blockPrefs() {
+    try { const v = JSON.parse(localStorage.getItem('aura-domu:blocks') || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch { return {}; }
+  }
+  blockKey(el) {
+    if (el.dataset.block) return el.dataset.block;
+    const h = el.querySelector(':scope > .block-head h2')?.textContent.trim();
+    if (h) return `h:${h}`;
+    const label = el.querySelector('.label')?.textContent.trim();
+    return label ? `l:${label}` : `c:${el.classList[0] || el.tagName.toLowerCase()}`;
+  }
+  movableBlocks(selector,container) {
+    const only = BLOCK_PAGES[selector]?.only;
+    return [...container.children].filter(el=>only ? el.dataset.block : !el.matches(BLOCK_PINNED));
+  }
+  // zapisana kolejność: znane bloki według zapisu, nowe w dotychczasowym porządku na końcu; stałe elementy (obrazek, źródło) zostają na miejscu
+  orderBlocks(selector,container) {
+    const saved = this.blockPrefs()[selector];
+    const list = this.movableBlocks(selector,container);
+    list.forEach(el=>el.classList.add('movable'));
+    if (!Array.isArray(saved) || list.length < 2) return;
+    const rank = k => { const i = saved.indexOf(k); return i < 0 ? saved.length : i; };
+    const sorted = list.map((el,i)=>({el,i,r:rank(this.blockKey(el))})).sort((a,b)=>a.r - b.r || a.i - b.i).map(x=>x.el);
+    if (sorted.every((el,i)=>el === list[i])) return;
+    const slots = list.map(el=>{ const mark = document.createComment(''); container.insertBefore(mark,el); return mark; });
+    slots.forEach((mark,i)=>{ container.insertBefore(sorted[i],mark); mark.remove(); });
+  }
+  saveBlocks(selector,container) {
+    const all = this.blockPrefs();
+    all[selector] = this.movableBlocks(selector,container).map(el=>this.blockKey(el));
+    try { localStorage.setItem('aura-domu:blocks',JSON.stringify(all)); } catch {}
+  }
+  arrangeSelector(page = this.ui.page) { return Object.keys(BLOCK_PAGES).find(k=>BLOCK_PAGES[k].page === page); }
+  startArrange() {
+    const selector = this.arrangeSelector(), section = this.$(`#${this.ui.page}`);
+    if (!selector || !section) return;
+    this.arrange = this.ui.page;
+    section.dataset.arrange = 'true';
+    section.querySelector('.arrange-bar')?.remove();
+    const bar = document.createElement('div');
+    bar.className = 'arrange-bar';
+    bar.innerHTML = `<span>${icon('more')}${escapeHTML(T('Przeciągnij bloki, aby zmienić kolejność'))}</span><button class="mini" data-act="arrange-reset">${icon('arrow')}${T('Przywróć domyślne')}</button><button class="mini primary" data-act="arrange-done">${T('Zakończ')}</button>`;
+    section.prepend(bar);
+    section.querySelector('details.page-hero-tools')?.removeAttribute('open');
+    this.orderBlocks(selector,this.$(selector));
+  }
+  stopArrange() {
+    const section = this.arrange && this.$(`#${this.arrange}`);
+    if (section) { delete section.dataset.arrange; section.querySelector('.arrange-bar')?.remove(); }
+    this.arrange = null;
+    this.dragBlock = null;
+  }
+  resetArrange() {
+    const selector = this.arrangeSelector(this.arrange), all = this.blockPrefs();
+    delete all[selector];
+    try { localStorage.setItem('aura-domu:blocks',JSON.stringify(all)); } catch {}
+    this.signatures[selector] = null;
+    this.queue();
+  }
+  blockDown(ev) {
+    if (!this.arrange || !ev.isPrimary || ev.target.closest?.('.arrange-bar')) return;
+    const selector = this.arrangeSelector(this.arrange), container = selector && this.$(selector);
+    const el = container && [...container.children].find(c=>c.classList.contains('movable') && c.contains(ev.target));
+    if (!el) return;
+    ev.preventDefault();
+    this.dragBlock = {el,selector,container,y:ev.clientY,id:ev.pointerId};
+    el.classList.add('dragging');
+    window.addEventListener('pointermove',this.onBlockMove);
+    window.addEventListener('pointerup',this.onBlockUp);
+    window.addEventListener('pointercancel',this.onBlockUp);
+  }
+  // element, który przewija Aurę (w HA zwykle kontener widoku w shadow DOM, w podglądzie okno)
+  scrollerOf() {
+    let el = this;
+    while (el) {
+      if (el !== this && el.scrollHeight > el.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(el).overflowY)) return el;
+      el = el.parentElement || el.getRootNode?.().host || null;
+    }
+    return document.scrollingElement || document.documentElement;
+  }
+  // przy krawędzi ekranu strona przewija się sama, żeby blok dało się przenieść daleko
+  blockScroll() {
+    const d = this.dragBlock;
+    if (!d) return;
+    const edge = 80, h = innerHeight, y = d.lastY ?? 0;
+    const speed = y > h - edge ? Math.ceil((y - (h - edge)) / 5) : y < edge ? -Math.ceil((edge - y) / 5) : 0;
+    if (speed) {
+      d.scroller ||= this.scrollerOf();
+      const before = d.scroller.scrollTop;
+      d.scroller.scrollTop += speed;
+      if (d.scroller.scrollTop !== before) { d.y -= d.scroller.scrollTop - before; this.blockMove({pointerId:d.id,clientY:y}); }
+    }
+    d.raf = requestAnimationFrame(()=>this.blockScroll());
+  }
+  blockMove(ev) {
+    const d = this.dragBlock;
+    if (!d || ev.pointerId !== d.id) return;
+    d.lastY = ev.clientY;
+    if (!d.raf) d.raf = requestAnimationFrame(()=>this.blockScroll());
+    d.el.style.transform = `translateY(${ev.clientY - d.y}px)`;
+    const others = this.movableBlocks(d.selector,d.container).filter(el=>el !== d.el);
+    const before = others.find(el=>{ const r = el.getBoundingClientRect(); return ev.clientY < r.top + r.height / 2; });
+    const list = this.movableBlocks(d.selector,d.container), at = list.indexOf(d.el);
+    const target = before ? list.indexOf(before) : list.length;
+    if (target === at || target === at + 1) return;
+    const top = d.el.getBoundingClientRect().top;
+    if (before) d.container.insertBefore(d.el,before);
+    else { const last = list[list.length - 1]; d.container.insertBefore(d.el,last.nextSibling); }
+    // po przeniesieniu blok zostaje pod palcem
+    d.y += d.el.getBoundingClientRect().top - top;
+    d.el.style.transform = `translateY(${ev.clientY - d.y}px)`;
+  }
+  blockUp(ev) {
+    const d = this.dragBlock;
+    if (!d || ev.pointerId !== d.id) return;
+    d.el.classList.remove('dragging');
+    d.el.style.removeProperty('transform');
+    cancelAnimationFrame(d.raf);
+    this.dragBlock = null;
+    window.removeEventListener('pointermove',this.onBlockMove);
+    window.removeEventListener('pointerup',this.onBlockUp);
+    window.removeEventListener('pointercancel',this.onBlockUp);
+    this.saveBlocks(d.selector,d.container);
+  }
+
   navigate(page,area = '') {
+    if (this.arrange && page !== this.arrange) this.stopArrange();
     this.resetTileLight();
     if (this.lockArm) { this.lockArm = null; clearTimeout(this.lockArmTimer); }
     if (page !== this.ui.page || area !== this.ui.area) {
@@ -6450,6 +6598,11 @@ class AuraDomu extends HTMLElement {
   }
 
   click(ev) {
+    // tryb przestawiania: stuknięcia w bloki nic nie przełączają
+    if (this.arrange && !ev.target.closest?.('.arrange-bar, .nav, .top-right')) {
+      const sec = this.$(`#${this.arrange}`);
+      if (sec?.contains(ev.target)) { ev.preventDefault(); ev.stopPropagation(); return; }
+    }
     // kliknięcie po puszczeniu przytrzymanego przycisku nie przełącza świateł
     if (this.ringSkip) { this.ringSkip = false; ev.preventDefault(); return; }
     if (this.navOpen && !ev.target.closest?.('.nav')) { ev.preventDefault(); ev.stopPropagation(); this.navOpen = false; this.queue(); return; }
@@ -6563,6 +6716,9 @@ class AuraDomu extends HTMLElement {
     }
     if (['card-up','card-down','card-toggle'].includes(act)) this.editCards(act,button.dataset.val);
     if (['sec-up','sec-down','sec-toggle'].includes(act)) this.editSec(act,button.dataset.val);
+    if (act === 'arrange') this.startArrange();
+    if (act === 'arrange-done') this.stopArrange();
+    if (act === 'arrange-reset') this.resetArrange();
     if (act === 'page-hero-size') {
       this.setPageHeroSize(button.closest('[data-hero-size]')?.id,button.dataset.mode);
       const menu = button.closest('details');
