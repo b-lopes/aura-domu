@@ -4303,7 +4303,7 @@ class AuraDomu extends HTMLElement {
       ...listOf(device.switches).map(item=>({key:'switch',row:this.row(item.entity),name:item.name})),
     ].filter(a=>a.row).map(({row,name})=>{
       const id = escapeHTML(row.id);
-      if (row.domain === 'button') return `<button class="mini" data-act="press" data-id="${id}" ${!available(row) || this.pending.has(row.id) ? 'disabled' : ''}>${icon('arrow')}${escapeHTML(this.displayText(name))}</button>`;
+      if (row.domain === 'button') return `<button class="mini" data-act="press" data-id="${id}" ${!controllable(row) || this.pending.has(row.id) ? 'disabled' : ''}>${icon('arrow')}${escapeHTML(this.displayText(name))}</button>`;
       if (toggleDomains.has(row.domain)) return `<button class="mini" data-act="toggle" data-id="${id}" aria-pressed="${row.state === 'on'}" ${!['on','off'].includes(row.state) || this.pending.has(row.id) ? 'disabled' : ''}>${icon('power')}${escapeHTML(this.displayText(name))}</button>`;
       return '';
     }).join('');
