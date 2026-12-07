@@ -1079,7 +1079,7 @@ const EN = {
   'Kolejne terminy pojawią się, gdy rada je opublikuje.':'More dates will appear once the council publishes them.','Najbliższe terminy dla każdego kosza':'Next date for each bin','Nadchodzące odbiory':'Upcoming collections','Źródło':'Source',
   // pogoda
   'z kierunku {d}':'from {d}','wg prognozy na tę godzinę':'from the forecast for this hour','Wiatr':'Wind','Kierunek':'Direction','Wilgotność':'Humidity','Punkt rosy':'Dew point','Ciśnienie':'Pressure','Zachmurzenie':'Cloud cover','Indeks UV':'UV index','Widoczność':'Visibility',
-  'Słońce':'Sun','wschód':'sunrise','zachód':'sunset','Wschód':'Sunrise','Zachód':'Sunset','Dziś':'Today','Jutro':'Tomorrow','Kalendarz':'Calendar','cały dzień':'all day','teraz':'now','wydarzenie':'event','wydarzenia':'events','wydarzeń':'events','{x} w najbliższych {d} dniach':'{x} in the next {d} days','Brak wydarzeń w najbliższych {d} dniach.':'No events in the next {d} days.','Ukryj szczegóły wydarzeń':'Hide event details','Lista':'List','Widok kalendarza':'Calendar view','Poprzedni miesiąc':'Previous month','Następny miesiąc':'Next month','Brak wydarzeń tego dnia.':'No events on this day.','+{n} więcej':'+{n} more','Wczytuję kalendarz…':'Loading the calendar…','Brak odczytu: {n} z {m} kalendarzy':'No reading: {n} of {m} calendars','Brak odczytu kalendarza z Home Assistant.':'Could not read the calendar from Home Assistant.','Czekam na prognozę z Home Assistant…':'Waiting for the forecast from Home Assistant…','Prognoza niedostępna w Home Assistant.':'Forecast unavailable in Home Assistant.','Najbliższe godziny':'Next hours','Kolejne dni':'Next days',
+  'Słońce':'Sun','wschód':'sunrise','zachód':'sunset','Wschód':'Sunrise','Zachód':'Sunset','Dziś':'Today','Jutro':'Tomorrow','Kalendarz':'Calendar','cały dzień':'all day','teraz':'now','wydarzenie':'event','wydarzenia':'events','wydarzeń':'events','{x} w najbliższych {d} dniach':'{x} in the next {d} days','Brak wydarzeń w najbliższych {d} dniach.':'No events in the next {d} days.','Ukryj szczegóły wydarzeń':'Hide event details','Lista':'List','Widok kalendarza':'Calendar view','Poprzedni miesiąc':'Previous month','Następny miesiąc':'Next month','Brak wydarzeń tego dnia.':'No events on this day.','+{n} więcej':'+{n} more','Pokazywane kalendarze':'Calendars shown','Wybór zapisuje się na koncie Home Assistant i działa na wszystkich urządzeniach.':'Your choice is saved to your Home Assistant account and applies on all your devices.','Wczytuję kalendarz…':'Loading the calendar…','Brak odczytu: {n} z {m} kalendarzy':'No reading: {n} of {m} calendars','Brak odczytu kalendarza z Home Assistant.':'Could not read the calendar from Home Assistant.','Czekam na prognozę z Home Assistant…':'Waiting for the forecast from Home Assistant…','Prognoza niedostępna w Home Assistant.':'Forecast unavailable in Home Assistant.','Najbliższe godziny':'Next hours','Kolejne dni':'Next days',
   'Brak encji pogody w Home Assistant.':'No weather entity in Home Assistant.',
   // ogrzewanie
   'brak połączenia':'offline','grzeje – kocioł pracuje':'heating – boiler on','temperatura osiągnięta':'temperature reached','zawór {v}otwarty – grzeje':'valve {v}open – heating','zawór {v}otwarty – czeka na kocioł':'valve {v}open – waiting for the boiler','zawór zamknięty':'valve closed',
@@ -1260,7 +1260,7 @@ const isLightName = row => { const t = fold(`${row.name} ${oid(row)}`); return /
 const isFanName = row => /(^|[\s_.])fan|wentyl/.test(fold(`${row.name} ${oid(row)}`));
 // ustawienia Aura w Home Assistant (dane użytkownika HA, wspólne dla jego urządzeń):
 // {v:1, entities:{<entity_id>:{…}}, rooms:{<id>:{…}}, cameras:{…}, energy:{…}}; nieznane pola zostają nietknięte
-const PREF_SECTIONS = ['entities','rooms','cameras','energy'];
+const PREF_SECTIONS = ['entities','rooms','cameras','energy','calendars'];
 const isObj = v => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
 // sprawdzanie zawartości: znane pola muszą mieć właściwy typ (złe są odrzucane), nieznane pola zostają tylko jako proste
 // wartości (zgodność z przyszłymi wersjami), identyfikatory encji w formacie HA, limity długości i liczby pozycji
@@ -1283,6 +1283,8 @@ const PREF_CLEAN = {
   entities:(id,v)=>/^[a-z0-9_]+\.[a-z0-9_]+$/.test(id) ? cleanFields(v,['hidden','vehicle','name','kind','room']) : undefined,
   rooms:(id,v)=>id.length <= 64 ? cleanFields(v,['temperature','humidity','pos','hidden']) : undefined,
   cameras:(id,v)=>id.length <= 300 && typeof v === 'string' && /^camera\.[a-z0-9_]+$/.test(v) ? v : undefined,
+  // kalendarze zakładki Kalendarz wybrane w Ustawieniach: encja → pokazany (true) albo ukryty (false)
+  calendars:(id,v)=>/^calendar\.[a-z0-9_]+$/.test(id) && typeof v === 'boolean' ? v : undefined,
   energy:(id,v)=>['grid_power','solar_power','battery_power','battery_soc','home_power','invert'].includes(id) ? (refList(v) ? v : undefined)
     : id === 'ev' ? (v === false ? v : Array.isArray(v) && v.length <= 10 && v.every(x=>isObj(x) && ['soc','power','range','charging'].every(k=>x[k] == null || typeof x[k] === 'string' && ENTITY_REF.test(x[k])) && (x.name == null || typeof x.name === 'string' && x.name.length <= 60)) ? v : undefined)
     : prim(v) ? v : undefined,
@@ -5379,15 +5381,26 @@ class AuraDomu extends HTMLElement {
   /* ---------- zakładka Kalendarz (kalendarze HA: Google, CalDAV, lokalny…) ---------- */
   // `calendar: {entities: [...], days: 14}` albo bez konfiguracji: wszystkie encje calendar.* poza harmonogramem koszy; `calendar: false` wyłącza
   calIds() { return this.memo('calIds',()=>this.findCalIds()); }
+  // kalendarze do wyboru w Ustawieniach: wszystkie dostępne calendar.* oprócz harmonogramu koszy
+  calCandidates() {
+    if (this.config?.calendar === false) return [];
+    const S = this._hass?.states || {}, R = this._hass?.entities || {}, bins = this.config?.bins?.calendar;
+    // tryb automatyczny pomija kalendarze niedostępne (np. przywrócone po restarcie integracji) — HA odpowiada dla nich błędem
+    return Object.keys(S).filter(id=>id.startsWith('calendar.') && id !== bins && available({state:S[id]?.state}) && R[id]?.platform !== 'waste_collection_schedule' && !/waste_collection_schedule/.test(id) && !R[id]?.disabled_by).sort();
+  }
+  // wybór z Ustawień (zapisany na koncie HA) ma pierwszeństwo; bez wyboru: lista z YAML, a bez niej wszystkie widoczne
   findCalIds() {
     const C = this.config?.calendar;
     if (C === false) return [];
     const S = this._hass?.states || {}, R = this._hass?.entities || {};
-    const own = listOf(Array.isArray(C) ? C : C?.entities);
-    if (own.length) return own.filter(x=>S[x.entity]);
-    const bins = this.config?.bins?.calendar;
-    // tryb automatyczny pomija kalendarze niedostępne (np. przywrócone po restarcie integracji) — HA odpowiada dla nich błędem
-    return Object.keys(S).filter(id=>id.startsWith('calendar.') && id !== bins && available({state:S[id]?.state}) && R[id]?.platform !== 'waste_collection_schedule' && !/waste_collection_schedule/.test(id) && !R[id]?.hidden && !R[id]?.hidden_by && !R[id]?.disabled_by).sort().map(entity=>({entity}));
+    const own = listOf(Array.isArray(C) ? C : C?.entities).filter(x=>S[x.entity]);
+    const picked = this.prefs().calendars || {};
+    const auto = this.calCandidates().filter(id=>!R[id]?.hidden && !R[id]?.hidden_by);
+    const base = own.length ? own : auto.map(entity=>({entity}));
+    if (!Object.keys(picked).length) return base;
+    const out = base.filter(x=>picked[x.entity] !== false);
+    for (const id of this.calCandidates()) if (picked[id] === true && !out.some(x=>x.entity === id)) out.push({entity:id});
+    return out;
   }
   calDays() { return Math.min(60,Math.max(1,Number(this.config?.calendar?.days) || 14)); }
   async loadCalendar() {
@@ -5952,7 +5965,10 @@ class AuraDomu extends HTMLElement {
     const ha = tile('settings','Home Assistant',`<div class="device-rows">${row('Konto',`${user?.name || '—'} · ${T(admin ? 'administrator' : 'użytkownik')}`)}${row('Połączenie',T(online ? 'Połączono' : 'Brak połączenia'))}${row('Wersja HA',this._hass?.config?.version || '—')}</div>
       <p class="note-line">${T('Urządzenia, integracje, użytkownicy i pozostałe pulpity ustawia się w Home Assistant.')}</p>
       <div class="device-actions"><button class="mini" data-act="ha-nav" data-to="/config/dashboard">${icon('settings')}${T('Otwórz ustawienia Home Assistant')}</button></div>`);
-    const calendarTile = this.calIds().length ? tile('calendar','Kalendarz',`<div class="modes"><button class="preset" data-act="calendar-details" aria-pressed="${this.hideCalendarDetails()}">${icon('settings')}${T('Ukryj szczegóły wydarzeń')}</button></div>`) : '';
+    const calShown = new Set(this.calIds().map(x=>x.entity)), calAll = this.calCandidates();
+    const calPick = calAll.map(id=>`<button class="preset" data-act="cal-pick" data-val="${escapeHTML(id)}" aria-pressed="${calShown.has(id)}">${icon('calendar')}${escapeHTML(this.displayText(this.row(id)?.name || this._hass?.states?.[id]?.attributes?.friendly_name || id))}</button>`).join('');
+    const calReset = Object.keys(this.prefs().calendars || {}).length ? `<button class="preset" data-act="cal-pick-reset">${icon('arrow')}${T('Przywróć domyślne')}</button>` : '';
+    const calendarTile = calAll.length ? tile('calendar','Kalendarz',`<p class="note-line">${T('Pokazywane kalendarze')}</p><div class="modes">${calPick}</div><p class="note-line">${T('Wybór zapisuje się na koncie Home Assistant i działa na wszystkich urządzeniach.')}</p><div class="modes">${calReset}<button class="preset" data-act="calendar-details" aria-pressed="${this.hideCalendarDetails()}">${icon('settings')}${T('Ukryj szczegóły wydarzeń')}</button></div>`) : '';
     const hidden = this.hiddenTabs();
     const order = this.tabOrder();
     const toggles = order.map((key,i)=>[key,tabNames[key],i]).map(([key,name,i])=>{
@@ -6185,8 +6201,8 @@ class AuraDomu extends HTMLElement {
     // urządzenia zrobione w międzyczasie nie giną; wczytanie kopii zastępuje całość
     this.prefsDirty ||= new Map();
     if (replace) this.prefsReplace = true;
-    for (const sec of PREF_SECTIONS) for (const k of new Set([...Object.keys(before[sec]),...Object.keys(store.user[sec])])) {
-      const a = before[sec][k], b = store.user[sec][k];
+    for (const sec of PREF_SECTIONS) for (const k of new Set([...Object.keys(before[sec] || {}),...Object.keys(store.user[sec] || {})])) {
+      const a = before[sec]?.[k], b = store.user[sec]?.[k];
       if (JSON.stringify(a) === JSON.stringify(b)) continue;
       if (FIELD_SECTIONS.includes(sec) && (isObj(a) || a === undefined) && (isObj(b) || b === undefined)) {
         for (const f of new Set([...Object.keys(a || {}),...Object.keys(b || {})])) if (JSON.stringify(a?.[f]) !== JSON.stringify(b?.[f])) this.prefsDirty.set(`${sec}\u0000${k}\u0000${f}`,b?.[f]);
@@ -6393,6 +6409,12 @@ class AuraDomu extends HTMLElement {
       this.renderCalendar();
       return;
     }
+    if (act === 'cal-pick') {
+      const id = button.dataset.val, on = !this.calIds().some(x=>x.entity === id);
+      this.setPrefs(p=>{ p.calendars[id] = on; });
+      return;
+    }
+    if (act === 'cal-pick-reset') { this.setPrefs(p=>{ p.calendars = {}; }); return; }
     if (act === 'cal-day') { this.calDaySel = button.dataset.val; this.renderCalendar(); return; }
     if (act === 'calendar-details') {
       this.calendarDetailsHidden = !this.hideCalendarDetails();

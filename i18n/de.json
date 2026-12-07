@@ -928,7 +928,9 @@
     "Poprzedni miesiąc": "Vorheriger Monat",
     "Następny miesiąc": "Nächster Monat",
     "Brak wydarzeń tego dnia.": "Keine Termine an diesem Tag.",
-    "+{n} więcej": "+{n} weitere"
+    "+{n} więcej": "+{n} weitere",
+    "Pokazywane kalendarze": "Angezeigte Kalender",
+    "Wybór zapisuje się na koncie Home Assistant i działa na wszystkich urządzeniach.": "Die Auswahl wird in deinem Home-Assistant-Konto gespeichert und gilt auf allen Geräten."
   },
   "Wszystkie światła zgaszone": "Alle Lichter aus",
   "Średnia temperatura": "Durchschnittstemperatur",

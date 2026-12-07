@@ -930,6 +930,8 @@
     "Poprzedni miesiąc": "Předchozí měsíc",
     "Następny miesiąc": "Další měsíc",
     "Brak wydarzeń tego dnia.": "V tento den nejsou žádné události.",
-    "+{n} więcej": "+{n} další"
+    "+{n} więcej": "+{n} další",
+    "Pokazywane kalendarze": "Zobrazené kalendáře",
+    "Wybór zapisuje się na koncie Home Assistant i działa na wszystkich urządzeniach.": "Výběr se uloží do účtu Home Assistant a platí na všech zařízeních."
   }
 }

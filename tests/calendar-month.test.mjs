@@ -128,3 +128,38 @@ test('calendar.view: month sets the default view', () => {
   card.config = {calendar:{view:'nonsense'}};
   assert.equal(card.calView(), 'list');
 });
+
+test('calendars picked in Settings override the YAML list and are saved to the account', () => {
+  const {AuraDomu} = loadCard();
+  const card = new AuraDomu();
+  const state = {state:'off', attributes:{}};
+  card._hass = {config:{time_zone:'America/Sao_Paulo'}, states:{'calendar.home':state, 'calendar.work':state, 'calendar.nba':state, 'calendar.hidden':state}, entities:{'calendar.hidden':{hidden_by:'user'}}};
+  card.queue = () => {};
+  card.config = {calendar:{entities:[{entity:'calendar.home', name:'Home', color:'#123456'}, 'calendar.work']}};
+  const ids = () => Array.from(card.findCalIds(), x=>x.entity);
+
+  // bez wyboru: lista z YAML; wszystkie dostępne kalendarze są do wyboru (także ukryte w HA)
+  assert.deepEqual(ids(), ['calendar.home','calendar.work']);
+  assert.deepEqual(Array.from(card.calCandidates()), ['calendar.hidden','calendar.home','calendar.nba','calendar.work']);
+
+  card.setPrefs(p=>{ p.calendars['calendar.work'] = false; p.calendars['calendar.nba'] = true; });
+  assert.deepEqual(ids(), ['calendar.home','calendar.nba']);
+  // nazwa i kolor z YAML zostają
+  assert.equal(card.findCalIds()[0].color, '#123456');
+
+  // niepoprawne wpisy są odrzucane
+  card.setPrefs(p=>{ p.calendars['light.kitchen'] = true; p.calendars['calendar.home'] = 'yes'; });
+  assert.equal(card.prefs().calendars['light.kitchen'], undefined);
+  assert.deepEqual(ids(), ['calendar.home','calendar.nba']);
+
+  // bez YAML: wszystkie widoczne kalendarze, ukryty w HA tylko po wybraniu
+  card.config = {};
+  card.setPrefs(p=>{ p.calendars = {}; });
+  assert.deepEqual(ids(), ['calendar.home','calendar.nba','calendar.work']);
+  card.setPrefs(p=>{ p.calendars['calendar.hidden'] = true; });
+  assert.deepEqual(ids(), ['calendar.home','calendar.nba','calendar.work','calendar.hidden']);
+
+  card.config = {calendar:false};
+  assert.deepEqual(ids(), []);
+  clearTimeout(card.prefsTimer);
+});

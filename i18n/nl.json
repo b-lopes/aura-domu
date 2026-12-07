@@ -928,6 +928,8 @@
     "Poprzedni miesiąc": "Vorige maand",
     "Następny miesiąc": "Volgende maand",
     "Brak wydarzeń tego dnia.": "Geen afspraken op deze dag.",
-    "+{n} więcej": "+{n} meer"
+    "+{n} więcej": "+{n} meer",
+    "Pokazywane kalendarze": "Getoonde agenda's",
+    "Wybór zapisuje się na koncie Home Assistant i działa na wszystkich urządzeniach.": "De keuze wordt opgeslagen in je Home Assistant-account en geldt op al je apparaten."
   }
 }

@@ -931,6 +931,8 @@
     "Poprzedni miesiąc": "Mese precedente",
     "Następny miesiąc": "Mese successivo",
     "Brak wydarzeń tego dnia.": "Nessun evento in questo giorno.",
-    "+{n} więcej": "+{n} altri"
+    "+{n} więcej": "+{n} altri",
+    "Pokazywane kalendarze": "Calendari mostrati",
+    "Wybór zapisuje się na koncie Home Assistant i działa na wszystkich urządzeniach.": "La scelta viene salvata nel tuo account Home Assistant e vale su tutti i dispositivi."
   }
 }
