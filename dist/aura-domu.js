@@ -147,20 +147,18 @@ button svg{flex:none}
 .stage[data-awake=true] .orb{--orb-x:-83%;--orb-y:38%;--orb-size:.24;animation:glow 2s ease-in-out infinite;outline:1px solid var(--signal);outline-offset:12px}
 .home-wx{display:none}
 .stage[data-visual=weather]:not([data-awake=true]):not([data-mood=alert]) :is(.orb,.orbit,.orbit-halo,.orb-contact,.orb-caption){display:none}
-.stage[data-visual=weather]:not([data-awake=true]):not([data-mood=alert]) .home-wx{position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:6px;padding:26px 30px 60px 0;color:inherit;text-align:left;background:none;border:0;box-shadow:none;cursor:pointer}
+.stage[data-visual=weather]:not([data-awake=true]):not([data-mood=alert]) .home-wx{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:22px 26px 58px 0;color:inherit;text-align:left;background:none;border:0;box-shadow:none;cursor:pointer;font:inherit}
 .stage[data-visual=weather] #stage-weather{display:none}
-.home-wx-art{display:grid;place-items:center;min-height:0}.home-wx-art .wx-scene{max-height:100%;width:auto;max-width:100%;margin:0}
-.home-wx-now,.home-wx-days{display:flex;align-items:flex-end;gap:10px}
-.home-wx{grid-template-columns:auto 1fr}.home-wx-art{grid-column:1 / -1}
-.home-wx-now{flex-direction:column;align-items:flex-start;gap:2px}.home-wx-now b{font-size:clamp(34px,4vw,52px);font-weight:300;letter-spacing:-.06em;line-height:1}.home-wx-now small{color:var(--muted);font-size:13px}
-.home-wx-days{justify-content:flex-end;gap:8px}
-.home-wx-day{display:grid;justify-items:center;gap:3px;min-width:52px;padding:8px 6px;border-radius:16px;background:var(--convex);border:1px solid var(--edge);box-shadow:var(--raised-xs);font-size:12px}
-.home-wx-day small{color:var(--muted);font-size:11px;text-transform:capitalize}.home-wx-day svg{width:18px;height:18px;color:var(--accent)}.home-wx-day i{font-style:normal;color:var(--muted);font-size:11px}
+.home-wx-now{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.home-wx-now svg{width:30px;height:30px;color:var(--accent);align-self:center}
+.home-wx-now b{font-size:clamp(34px,4vw,52px);font-weight:300;letter-spacing:-.06em;line-height:1}.home-wx-now small{color:var(--muted);font-size:13px;white-space:nowrap}
+.home-wx-days .days{gap:6px}
+.home-wx-days .day{grid-template-columns:minmax(74px,1fr) 22px minmax(70px,1fr) 52px 34px minmax(60px,1.6fr) 36px;gap:10px;padding:6px 14px;border-radius:14px;font-size:13px}
+.home-wx-days .day svg{width:18px;height:18px}
 .stage[data-visual=weather] .orb-zone{container-type:size;container-name:homewx}
-.home-wx-now small{white-space:nowrap}
-@container homewx (max-height:300px){.home-wx-art{display:none}.stage .home-wx{grid-template-rows:1fr!important;align-items:center;padding:14px 22px 14px 0!important}}
-@container homewx (max-width:440px){.home-wx-days{display:none!important}.stage .home-wx{grid-template-columns:1fr!important}}
-@container homewx (max-width:260px){.home-wx-art{display:none}.stage .home-wx{grid-template-rows:1fr!important;align-items:center;padding:14px 14px 14px 0!important}.home-wx-now small{white-space:normal}}
+@container homewx (max-width:560px){.home-wx-days .day{grid-template-columns:minmax(60px,1fr) 20px 44px 30px minmax(40px,1.4fr) 32px;gap:7px;padding:5px 10px}.home-wx-days .label-col{display:none}}
+@container homewx (max-height:330px){.home-wx-days .day:nth-child(n+4){display:none}}
+@container homewx (max-height:260px),(max-width:360px){.home-wx-days{display:none}.stage .home-wx{padding:12px 16px 12px 0!important}.home-wx-now small{white-space:normal}}
 .orb-caption{position:absolute;bottom:55px;left:0;right:0;text-align:center;color:var(--muted);font-size:11px;letter-spacing:.06em;pointer-events:none;transition:opacity .3s}
 .stage[data-mood=alert] .orb-caption{color:var(--bad);font-weight:600}
 .stage[data-awake=true] .orb-caption{opacity:0}
@@ -1994,11 +1992,9 @@ class AuraDomu extends HTMLElement {
     const label = weatherLabels[cond] ? T(weatherLabels[cond]) : stl(cond);
     const deg = v => v == null || !Number.isFinite(Number(v)) ? '—' : `${format(Math.round(Number(v)))}°`;
     const daily = this.forecast?.daily || [], today = daily[0];
-    const wd = new Intl.DateTimeFormat(loc(),{weekday:'short',timeZone:tz});
-    const days = daily.slice(1,5).map(d=>`<span class="home-wx-day"><small>${escapeHTML(wd.format(new Date(d.datetime)).replace('.',''))}</small>${icon(weatherGlyph[d.condition] || 'weather')}<b>${deg(d.temperature)}</b><i>${deg(d.templow)}</i></span>`).join('');
+    const days = this.dayRows(daily.slice(0,5));
     const range = today ? ` · ${deg(today.temperature)} / ${deg(today.templow)}` : '';
-    return `<button class="home-wx" data-go="weather" aria-label="${escapeHTML(T('Pogoda'))}"><span class="home-wx-art" aria-hidden="true">${weatherScene(cond,night,Number(a.temperature))}</span>
-      <span class="home-wx-now"><b>${deg(a.temperature)}</b><small>${escapeHTML(label + range)}</small></span>${days ? `<span class="home-wx-days">${days}</span>` : ''}</button>`;
+    return `<button class="home-wx" data-go="weather" aria-label="${escapeHTML(T('Pogoda'))}"><span class="home-wx-now">${icon(weatherGlyph[cond] || 'weather')}<b>${deg(a.temperature)}</b><small>${escapeHTML(label + range)}</small></span>${days ? `<span class="home-wx-days">${days}</span>` : ''}</button>`;
   }
   titlesMode() {
     let v = null;
@@ -5863,6 +5859,17 @@ class AuraDomu extends HTMLElement {
     this.fcFor = null;
   }
 
+  // wiersze prognozy dziennej: dzień, ikona, opis, opad, min, pasek zakresu, max (zakładka Pogoda i Dom)
+  dayRows(list) {
+    if (!list.length) return '';
+    const tz = this._hass?.config?.time_zone;
+    const deg = v => v == null || !Number.isFinite(Number(v)) ? '—' : `${format(v)}°`;
+    const lo = Math.min(...list.map(d=>Number(d.templow ?? d.temperature))), hi = Math.max(...list.map(d=>Number(d.temperature))), span = (hi - lo) || 1;
+    const name = (d,i) => i === 0 ? T('Dziś') : i === 1 ? T('Jutro') : new Intl.DateTimeFormat(loc(),{weekday:'long',timeZone:tz}).format(new Date(d.datetime)).replace(/^./,ch=>ch.toUpperCase());
+    return `<div class="days">${list.map((d,i)=>{ const l = Number(d.templow ?? d.temperature), h = Number(d.temperature);
+        return `<div class="day"><b>${escapeHTML(name(d,i))}</b>${icon(weatherGlyph[d.condition] || 'weather')}<span class="muted label-col">${escapeHTML(weatherLabels[d.condition] ? T(weatherLabels[d.condition]) : d.condition || '')}</span><span class="rain">${Number(d.precipitation) > 0 ? format(d.precipitation,'mm') : ''}</span><span class="lo">${deg(d.templow)}</span><span class="range"><i style="left:${((l - lo) / span * 100).toFixed(1)}%;right:${(100 - (h - lo) / span * 100).toFixed(1)}%"></i></span><b>${deg(d.temperature)}</b></div>`; }).join('')}</div>`;
+  }
+
   renderWeather() {
     const w = this.weatherRow();
     if (!w) { this.setHTML('#weather-body',`<p class="empty">${T('Brak encji pogody w Home Assistant.')}</p>`); return; }
@@ -5907,10 +5914,7 @@ class AuraDomu extends HTMLElement {
     }
     let days = '';
     if (daily.length) {
-      const list = daily.slice(0,7), lo = Math.min(...list.map(d=>Number(d.templow ?? d.temperature))), hi = Math.max(...list.map(d=>Number(d.temperature))), span = (hi - lo) || 1;
-      const name = (d,i) => i === 0 ? T('Dziś') : i === 1 ? T('Jutro') : new Intl.DateTimeFormat(loc(),{weekday:'long',timeZone:tz}).format(new Date(d.datetime)).replace(/^./,ch=>ch.toUpperCase());
-      days = `<div class="days">${list.map((d,i)=>{ const l = Number(d.templow ?? d.temperature), h = Number(d.temperature);
-        return `<div class="day"><b>${escapeHTML(name(d,i))}</b>${icon(weatherGlyph[d.condition] || 'weather')}<span class="muted label-col">${escapeHTML(weatherLabels[d.condition] ? T(weatherLabels[d.condition]) : d.condition || '')}</span><span class="rain">${Number(d.precipitation) > 0 ? format(d.precipitation,'mm') : ''}</span><span class="lo">${deg(d.templow)}</span><span class="range"><i style="left:${((l - lo) / span * 100).toFixed(1)}%;right:${(100 - (h - lo) / span * 100).toFixed(1)}%"></i></span><b>${deg(d.temperature)}</b></div>`; }).join('')}</div>`;
+      days = this.dayRows(daily.slice(0,7));
     }
     const forecastEmpty = (type, flag) => {
       const pending = (Number(a.supported_features) & flag) && this._hass?.connection?.subscribeMessage &&
