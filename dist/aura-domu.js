@@ -738,6 +738,8 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .cal-more{font-size:11px;color:var(--muted);padding-left:6px}
 .cal-dots{display:none;gap:3px;flex-wrap:wrap;padding-left:4px}.cal-dots i{width:6px;height:6px;border-radius:50%;background:var(--c)}
 .cal-day{margin-top:18px}
+.cal-home > div > span{display:flex;align-items:center;gap:7px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cal-home .cal-dot{width:7px;height:7px;box-shadow:none}
+.tile[data-card="calendar"] .tile-art{width:112px;opacity:.38}
 @media(max-width:700px){.cal-month,.cal-head,.cal-week{gap:4px}.cal-spans{inset:26px 0 auto;column-gap:4px;grid-auto-rows:4px;row-gap:2px}.cal-span{font-size:0;padding:0;line-height:4px;border-left-width:0}.cal-week .cal-cell > .cal-num{margin-bottom:calc(var(--lanes,0) * 6px)}.cal-cell{min-height:54px;padding:5px 3px;border-radius:11px}.cal-chip,.cal-more{display:none}.cal-dots{display:flex}.cal-nav h2{min-width:0;font-size:16px}}
 .bin-date{display:grid;place-items:center;width:46px;flex:none;line-height:1.05}
 .bin-date b{font-size:21px;font-weight:450;letter-spacing:-.04em}
@@ -953,6 +955,7 @@ const glyphs = {
   film:'M4 5h16v14H4z M8 5v14m8-14v14 M4 9h4m8 0h4M4 15h4m8 0h4', out:'M14 4h5v16h-5 M10 8l-4 4 4 4 M6 12h10',
 };
 const art = {
+  calendar:'M70 14h62v58H70z M70 26h62 M82 8v12m38-12v12 M80 37h8m10 0h8m10 0h8 M80 49h8m10 0h8m10 0h8 M80 61h8m10 0h8',
   bins:'M61 44h29l4 5H57z M68 44v-4h15v4 M61 49l3 24h23l3-24 M70 54v14m9-14v14 M65 76a3 3 0 1 0 6 0a3 3 0 1 0-6 0'
     + ' M101 31h33l4 6H97z M109 31v-5h16v5 M101 37l4 36h25l4-36 M111 43v25m12-25v25 M123 77a3 3 0 1 0 6 0a3 3 0 1 0-6 0 M54 81h85',
   blinds:'M34 8h80v64H34z M34 16h80 M38 24h72 M38 31h72 M38 38h72 M38 45h72 M74 72v6 M20 78h108 M26 8h96',
@@ -1246,7 +1249,7 @@ const acValueLabels = {auto:'Auto',low:'Niski',medium:'Średni',high:'Wysoki','m
   swing_upper:'Ruch: góra',swing_upper_middle:'Ruch: wyżej',swing_middle:'Ruch: środek',swing_lower_middle:'Ruch: niżej',swing_lower:'Ruch: dół',
   left:'Lewo',left_center:'Lewo-środek',center:'Środek',right_center:'Prawo-środek',right:'Prawo',
   boost:'Turbo',eco:'Eco',comfort:'Komfort',away:'Poza domem',none:'Normalny',sleep:'Sen',home:'W domu',activity:'Aktywność'};
-const groups = {lights:{label:'Światła',glyph:'light'},covers:{label:'Rolety',glyph:'blinds'}, climate:{label:'Klimat',glyph:'thermo'}, energy:{label:'Energia',glyph:'bolt'}, security:{label:'Ochrona',glyph:'shield'}, bins:{label:'Kosze',glyph:'bin'}};
+const groups = {lights:{label:'Światła',glyph:'light'},covers:{label:'Rolety',glyph:'blinds'}, climate:{label:'Klimat',glyph:'thermo'}, energy:{label:'Energia',glyph:'bolt'}, security:{label:'Ochrona',glyph:'shield'}, bins:{label:'Kosze',glyph:'bin'}, calendar:{label:'Kalendarz',glyph:'calendar'}};
 const securityClasses = new Set(['door','window','opening','garage_door','lock','moisture','smoke','gas','carbon_monoxide','safety','tamper','motion','occupancy']);
 // słowa wykryć kamery (UniFi Protect, Reolink, Nest, Frigate, Dahua): takie encje nie są naciśnięciem dzwonka
 const DOORBELL_NOT = ['motion','person','people','human','vehicle','car','animal','pet','dog','cat','package','parcel','face','license','licence','plate','smart','sound','audio','noise','speaking','speech','baby','cry','crossline','intrusion','linger','loitering','fence','object','occupancy','presence','detection','detected','detect','glass','ruch','osoba','osoby','pojazd','samochod','zwierze','paczka','dzwiek'];
@@ -1744,7 +1747,7 @@ const ENERGY_KEYS = {grid_power:{label:'Sieć – moc',glyph:'pylon',max:10},sol
   battery_soc:{label:'Magazyn – naładowanie',glyph:'bolt',max:10,soc:true},home_power:{label:'Pobór domu',glyph:'home',max:10}};
 // sekcje zakładki Ochrona: kolejność i ukrycie zapamiętuje urządzenie (jak karty na Domu)
 const SEC_SECTIONS = {guard:['shield','Tryb ochrony'],cameras:['shield','Kamery'],locks:['lock','Zamki i bramy'],windows:['door','Okna'],leaks:['water','Wycieki i czad'],motion:['sensor','Ruch i obecność'],people:['person','Domownicy'],batteries:['bolt','Baterie czujników']};
-const HOME_CARDS = {lights:['light','Światła'],climate:['thermo','Klimat'],energy:['bolt','Energia'],security:['shield','Ochrona'],covers:['blinds','Rolety'],bins:['bin','Kosze']};
+const HOME_CARDS = {lights:['light','Światła'],climate:['thermo','Klimat'],energy:['bolt','Energia'],security:['shield','Ochrona'],covers:['blinds','Rolety'],bins:['bin','Kosze'],calendar:['calendar','Kalendarz']};
 const deviceSkip = new Set(['type','name','switches','problems','camera','image','style']);
 const costNumber = value => (typeof value === 'number' || typeof value === 'string' && value.trim()) && Number.isFinite(Number(value)) ? Number(value) : null;
 const costCurrency = value => {
@@ -1953,7 +1956,7 @@ class AuraDomu extends HTMLElement {
   }
   homeCards() {
     const known = Object.keys(HOME_CARDS), prefs = this.cardPrefs();
-    const base = Array.isArray(this.config?.overview) ? this.config.overview.filter(k=>known.includes(k)) : known.filter(k=>k !== 'bins');
+    const base = Array.isArray(this.config?.overview) ? this.config.overview.filter(k=>known.includes(k)) : known.filter(k=>k !== 'bins' && k !== 'calendar');
     const order = [...new Set([...prefs.order.filter(k=>known.includes(k)),...base,...known])];
     return order.map(key=>({key,on:Object.prototype.hasOwnProperty.call(prefs.on,key) && typeof prefs.on[key] === 'boolean' ? prefs.on[key] : base.includes(key)}));
   }
@@ -3477,7 +3480,7 @@ class AuraDomu extends HTMLElement {
     const cs = this.coverSummary();
     const overviewKeys = this.homeCards().filter(c=>c.on).map(c=>c.key);
     if (cs && !overviewKeys.includes('covers')) chips.push(['blinds',cs.text]);
-    if (calNext) chips.push(['calendar',`${calNext.t <= Date.now() ? T('Teraz') : this.time(calNext.t)} · ${calNext.summary || ''}`]);
+    if (calNext && !overviewKeys.includes('calendar')) chips.push(['calendar',`${calNext.t <= Date.now() ? T('Teraz') : this.time(calNext.t)} · ${calNext.summary || ''}`]);
     const binsVisible = this.tabVisible('bins');
     const binNext = binsVisible ? this.binCollections()[0] : null;
     if (binNext && binNext.n <= 1) chips.push(['bin',`${T(binNext.n === 0 ? 'Kosze dziś' : 'Kosze jutro')}: ${andList(binNext.bins.map(b=>b.adj))}`]);
@@ -3535,6 +3538,7 @@ class AuraDomu extends HTMLElement {
       security:this.card('security',urgent.length > 0 || open.length > 0 || missing.length > 0 || openingsMissing > 0 || entrancesMissing || unlocked.length > 0,securityBody,drawing('shield'),true),
       covers:cs ? this.card('covers',shadesOpen > 0,coversBody,drawing('blinds'),true) : '',
       bins:binsVisible && overviewKeys.includes('bins') ? this.binHomeCard(binNext) : '',
+      calendar:this.tabVisible('calendar') && overviewKeys.includes('calendar') ? this.calHomeCard() : '',
     };
     const list = overviewKeys.map(k=>cards[k]).filter(Boolean);
     this.overviewCount = list.length;
@@ -5357,6 +5361,24 @@ class AuraDomu extends HTMLElement {
     return this.card('bins',next.n <= 1,body,artwork,true);
   }
 
+  // karta „Kalendarz” na Domu: najbliższe wydarzenie duże, dwa kolejne pod nim
+  calHomeCard() {
+    const list = this.calEventsSorted(), art = drawing('calendar');
+    if (!list) return this.card('calendar',false,`<small>${escapeHTML(T('Wczytuję kalendarz.'))}</small>`,art,true);
+    const now = Date.now(), next = list.filter(ev=>ev.allDay || ev.te > now);
+    if (!next.length) return this.card('calendar',false,`<span class="value">—</span><small>${escapeHTML(T('Brak kolejnych wydarzeń'))}</small>`,art,true);
+    const when = ev => {
+      const n = this.dayDiff(ev.k), day = n === 0 ? '' : n === 1 ? T('Jutro') : cap(this.binDate(ev.k,{weekday:'short',day:'numeric'}));
+      const time = ev.allDay ? T('cały dzień') : ev.t <= now ? T('Teraz') : this.time(ev.t);
+      return [day,time].filter(Boolean).join(' · ');
+    };
+    const [first,...rest] = next, hidden = this.hideCalendarDetails();
+    const rows = rest.slice(0,2).map(ev=>`<div><span>${hidden ? '' : `<i class="cal-dot" style="--c:${this.calColor(ev)}"></i>`}${escapeHTML(ev.summary || '—')}</span><b>${escapeHTML(when(ev))}</b></div>`).join('');
+    const body = `<span class="value">${escapeHTML(when(first))}</span><small>${escapeHTML(first.summary || '—')}</small>${rows ? `<div class="device-rows cal-home">${rows}</div>` : ''}`;
+    const soon = !first.allDay && this.dayDiff(first.k) === 0 && first.t - now < 3600e3;
+    return this.card('calendar',soon,body,rows ? '' : art,true);
+  }
+
   renderBins() {
     const src = this.binSource(), list = this.binCollections(), x = list[0];
     const sourceName = !src?.calendar && !src?.sensor ? T('Własny harmonogram') : String(this.row(src?.calendar)?.attrs.friendly_name || 'Waste Collection Schedule').replace(/^Waste Collection Schedule\s*/i,'') || 'Waste Collection Schedule';
@@ -6013,10 +6035,10 @@ class AuraDomu extends HTMLElement {
         <button class="toggle" data-act="tab-toggle" data-tab="${key}" aria-pressed="${on}" aria-label="${T(on ? 'Ukryj zakładkę {n}' : 'Pokaż zakładkę {n}',{n:escapeHTML(T(name))})}" ${!avail ? 'disabled' : ''}>${icon('power')}</button></div>`;
     }).join('');
     const tabs = `<article class="tile wide-tile"><span class="label">${icon('rooms')}${T('Zakładki w menu')}</span><div class="card-body"><p class="note-line">${T('Wybierz, które zakładki mają być widoczne na tym urządzeniu. Wybór zapamiętuje przeglądarka, jak motyw. Dla wszystkich urządzeń ustawisz to w konfiguracji karty (<code>hidden_tabs</code>). Dom i Ustawienia są zawsze widoczne.')}</p><div class="tab-toggles">${toggles}</div></div></article>`;
-    const homeList = this.homeCards(), noCovers = !this.coverSummary(), noBins = !this.tabAvailable('bins');
+    const homeList = this.homeCards(), noCovers = !this.coverSummary(), noBins = !this.tabAvailable('bins'), noCal = !this.tabAvailable('calendar');
     const homeRows = homeList.map(({key,on},i)=>{
       const [glyph,label] = HOME_CARDS[key], name = escapeHTML(T(label));
-      const empty = (key === 'covers' && noCovers) || (key === 'bins' && noBins);
+      const empty = (key === 'covers' && noCovers) || (key === 'bins' && noBins) || (key === 'calendar' && noCal);
       const note = empty ? T('Brak danych, karta się nie pokaże') : key === 'bins' && this.hiddenTabs().includes('bins') ? T('Pokaż zakładkę {n}',{n:T('Kosze')}) : '';
       const btn = (act,text,sign,off) => `<button class="round" data-act="${act}" data-val="${key}" aria-label="${escapeHTML(T(text,{n:T(label)}))}" ${off ? 'disabled' : ''}>${sign}</button>`;
       return `<div class="f1-row${on ? '' : ' done'}">${icon(glyph)}<div><b>${name}</b>${note ? `<small>${escapeHTML(note)}</small>` : ''}</div>
@@ -6614,7 +6636,7 @@ class AuraDomu extends HTMLElement {
     await this.call(`${id}:${cmd}`,'lock',cmd,{entity_id:id},'Zamek nie przyjął polecenia.');
   }
 
-  openGroup(group) { this.navigate({lights:'rooms',climate:'climate',energy:'energy',security:'security',covers:'covers',bins:'bins'}[group] || 'home'); }
+  openGroup(group) { this.navigate({lights:'rooms',climate:'climate',energy:'energy',security:'security',covers:'covers',bins:'bins',calendar:'calendar'}[group] || 'home'); }
 
   details(id) {
     if (this.config?.demo) {

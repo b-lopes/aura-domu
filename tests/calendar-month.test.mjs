@@ -192,3 +192,27 @@ test('multi-day events become one bar per week, split at the week edge', () => {
   assert.equal(spans.length, 3);
   assert.equal((html.match(/class="cal-chip"[^>]*>[^<]*Night shift/g) || []).length, 2);
 });
+
+test('home calendar card: off by default, shows next events, empty state', () => {
+  const {AuraDomu} = loadCard();
+  const card = monthCard(AuraDomu, []);
+  card.cardPrefs = () => ({order:[], on:{}});
+  assert.equal(card.homeCards().find(x=>x.key === 'calendar').on, false);
+  card.cardPrefs = () => ({order:[], on:{calendar:true}});
+  assert.equal(card.homeCards().find(x=>x.key === 'calendar').on, true);
+  card.dayDiff = () => 0;
+  card.hideCalendarDetails = () => false;
+  const now = Date.now();
+  card.calEventsSorted = () => [
+    {summary:'Old', t:now - 7200e3, te:now - 3600e3, k:'2026-12-07'},
+    {summary:'Dentist', t:now + 1800e3, te:now + 3600e3, k:'2026-12-07', cal:'calendar.home'},
+    {summary:'Game', t:now + 7200e3, te:now + 9000e3, k:'2026-12-07', cal:'calendar.work'},
+  ];
+  const html = card.calHomeCard();
+  assert.match(html, /data-card="calendar"/);
+  assert.match(html, /Dentist/);
+  assert.match(html, /Game/);
+  assert.doesNotMatch(html, /Old/);
+  card.calEventsSorted = () => [];
+  assert.match(card.calHomeCard(), /No upcoming events|Brak kolejnych/);
+});
