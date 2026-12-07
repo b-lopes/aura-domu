@@ -5372,7 +5372,8 @@ class AuraDomu extends HTMLElement {
       const time = ev.allDay ? T('cały dzień') : ev.t <= now ? T('Teraz') : this.time(ev.t);
       return [day,time].filter(Boolean).join(' · ');
     };
-    const [first,...rest] = next, hidden = this.hideCalendarDetails();
+    // na górze najbliższe wydarzenie z godziną; całodniowe tylko gdy nie ma innych
+    const first = next.find(ev=>!ev.allDay) || next[0], rest = next.filter(ev=>ev !== first), hidden = this.hideCalendarDetails();
     const rows = rest.slice(0,2).map(ev=>`<div><span>${hidden ? '' : `<i class="cal-dot" style="--c:${this.calColor(ev)}"></i>`}${escapeHTML(ev.summary || '—')}</span><b>${escapeHTML(when(ev))}</b></div>`).join('');
     const body = `<span class="value">${escapeHTML(when(first))}</span><small>${escapeHTML(first.summary || '—')}</small>${rows ? `<div class="device-rows cal-home">${rows}</div>` : ''}`;
     const soon = !first.allDay && this.dayDiff(first.k) === 0 && first.t - now < 3600e3;

@@ -213,6 +213,14 @@ test('home calendar card: off by default, shows next events, empty state', () =>
   assert.match(html, /Dentist/);
   assert.match(html, /Game/);
   assert.doesNotMatch(html, /Old/);
+  // całodniowe nie zajmuje góry, gdy jest wydarzenie z godziną
+  card.calEventsSorted = () => [
+    {summary:'Day off', allDay:true, t:now - 3600e3, te:now + 86400e3, k:'2026-12-07'},
+    {summary:'Dentist', t:now + 1800e3, te:now + 3600e3, k:'2026-12-07'},
+  ];
+  assert.match(card.calHomeCard(), /<small>Dentist<\/small>/);
+  card.calEventsSorted = () => [{summary:'Day off', allDay:true, t:now - 3600e3, te:now + 86400e3, k:'2026-12-07'}];
+  assert.match(card.calHomeCard(), /<small>Day off<\/small>/);
   card.calEventsSorted = () => [];
   assert.match(card.calHomeCard(), /No upcoming events|Brak kolejnych/);
 });
