@@ -155,3 +155,13 @@ test('obrazek na Domu: kula domyślnie, pogoda z YAML albo z wyboru na ekranie',
   assert.equal(card({home_visual:'weather'},{visual:'orb'}).c.homeVisual(), 'orb');
   assert.equal(card({},{visual:'zle'}).c.homeVisual(), 'orb');
 });
+
+test('roleta bez odczytu (stan unknown) ma aktywne przyciski; niedostępna nie', () => {
+  const {c} = card();
+  const mk = state => ({id:'cover.x',state,attrs:{supported_features:11,device_class:'curtain'}});
+  c.row = () => c._rowStub;
+  c._rowStub = mk('unknown');
+  assert.doesNotMatch(c.blindTile({entity:'cover.x'}), /data-cmd="open_cover"[^>]*disabled/);
+  c._rowStub = mk('unavailable');
+  assert.match(c.blindTile({entity:'cover.x'}), /data-cmd="open_cover"[^>]*disabled/);
+});

@@ -1392,6 +1392,8 @@ function drawing(key,room=false) {
 }
 const fold = value => String(value ?? '').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ł/g,'l');
 const available = row => row && !['unknown','unavailable'].includes(row.state);
+// roletę bez odczytu pozycji (np. Tuya po restarcie: stan „unknown”) da się sterować; wyłączamy tylko niedostępną
+const controllable = row => row && row.state !== 'unavailable';
 const securityReading = (row, closed, opened) => !row || row.state === 'unavailable' ? 'unavailable'
   : row.state === closed ? 'closed' : opened.includes(row.state) ? 'open' : 'unknown';
 const openingReading = row => securityReading(row,'off',['on']);
@@ -4049,7 +4051,7 @@ class AuraDomu extends HTMLElement {
   coverTile(item) {
     const row = this.row(item.entity);
     if (!row) return this.entityTile(null,item);
-    const id = escapeHTML(row.id), sf = Number(row.attrs.supported_features), can = bit => !Number.isFinite(sf) || (sf & bit) > 0, on = available(row);
+    const id = escapeHTML(row.id), sf = Number(row.attrs.supported_features), can = bit => !Number.isFinite(sf) || (sf & bit) > 0, on = controllable(row);
     const pos = row.attrs.current_position != null ? Number(row.attrs.current_position) : null;
     const b = (cmd,label,txt,ok = true) => `<button class="round" data-act="cover" data-cmd="${cmd}" data-id="${id}" aria-label="${escapeHTML(T(label))}" ${!on || !ok || this.pending.has(`${row.id}:${cmd}`) ? 'disabled' : ''}>${txt}</button>`;
     const gate = ['gate','door'].includes(this.coverKindOf(row,item)), guarded = this.coverGuarded(row,item), armed = this.lockArm === `${row.id}:open`;
@@ -4100,7 +4102,7 @@ class AuraDomu extends HTMLElement {
   blindTile(item,room = '') {
     const row = this.row(item.entity);
     if (!row) return '';
-    const a = row.attrs, id = escapeHTML(row.id), sf = Number(a.supported_features), can = bit => !Number.isFinite(sf) || (sf & bit) > 0, on = available(row);
+    const a = row.attrs, id = escapeHTML(row.id), sf = Number(a.supported_features), can = bit => !Number.isFinite(sf) || (sf & bit) > 0, on = controllable(row);
     const known = a.current_position != null;
     const pos = known ? Math.max(0,Math.min(100,Number(a.current_position))) : row.state === 'closed' ? 0 : row.state === 'open' ? 100 : 50;
     const unsure = on && !known && row.state !== 'closed';
@@ -6821,7 +6823,7 @@ class AuraDomu extends HTMLElement {
     }
     if (act === 'covers') {
       const bit = {open_cover:1,close_cover:2,set_cover_position:4}[button.dataset.cmd] || 0, cmd = button.dataset.cmd;
-      const list = this.shadeRows().filter(r=>{ const sf = Number(r.attrs.supported_features); return available(r) && (!bit || !Number.isFinite(sf) || (sf & bit) > 0); });
+      const list = this.shadeRows().filter(r=>{ const sf = Number(r.attrs.supported_features); return controllable(r) && (!bit || !Number.isFinite(sf) || (sf & bit) > 0); });
       if (list.length) void this.call('covers','cover',cmd,{entity_id:list.map(r=>r.id),...(cmd === 'set_cover_position' ? {position:Number(button.dataset.val) || 50} : {})},'Rolety nie przyjęły polecenia.');
     }
     if (act === 'lock') void this.lockCmd(id,button.dataset.cmd);
