@@ -218,6 +218,14 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 .label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:550;letter-spacing:.015em;position:relative;z-index:1;pointer-events:none;max-width:calc(100% - 34px)}
 .label svg{width:29px;height:29px;padding:6px;border-radius:50%;color:var(--muted);transition:color .3s,box-shadow .3s}
 .tile.active .label svg{color:var(--accent)}
+/* karta z alarmem albo czymś otwartym: kolor ostrzeżenia, poświata i pulsująca kropka przy nazwie */
+.tile.card[data-tone]{--tone:var(--warn);border-color:color-mix(in srgb,var(--tone) 60%,transparent);background:radial-gradient(120% 90% at 0% 0%,color-mix(in srgb,var(--tone) 22%,transparent),transparent 62%),var(--convex);box-shadow:0 0 0 1px color-mix(in srgb,var(--tone) 35%,transparent),0 10px 34px -10px color-mix(in srgb,var(--tone) 55%,transparent),var(--raised-sm,var(--raised-xs))}
+.tile.card[data-tone=alarm]{--tone:var(--hot)}
+.tile.card[data-tone] .value{color:var(--tone)}
+.tile.card[data-tone] .label svg,.tile.card[data-tone] .tile-art{color:var(--tone);opacity:1}
+.tile.card[data-tone] .label::after{content:'';width:8px;height:8px;margin-left:2px;border-radius:50%;background:var(--tone);box-shadow:0 0 0 0 color-mix(in srgb,var(--tone) 70%,transparent)}
+@media (prefers-reduced-motion:no-preference){.tile.card[data-tone] .label::after{animation:tone-pulse 1.8s ease-out infinite}.tile.card[data-tone=alarm] .label::after{animation-duration:.9s}}
+@keyframes tone-pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--tone) 70%,transparent)}100%{box-shadow:0 0 0 10px transparent}}
 .arrow{position:absolute;top:13px;right:13px;z-index:2;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:var(--symbol);transition:transform .25s,color .25s}
 .arrow svg{width:13px;height:13px}
 .tile:hover .arrow{transform:rotate(-25deg);color:var(--accent)}
@@ -3601,7 +3609,11 @@ class AuraDomu extends HTMLElement {
     const lockNote = !unlocked.length || urgent.length ? '' : [[unlocked.filter(r=>r.domain === 'lock'),'Odryglowane'],[unlocked.filter(r=>r.domain !== 'lock'),'Otwarte']]
       .filter(([list])=>list.length).map(([list,label])=>`<small class="warn">${T(label)}: ${escapeHTML(list.map(nameOf).join(', '))}</small>`).join('');
     const alarmNote = alarm && lockedAll && alarm.state === 'disarmed' && !urgent.length && !guardName ? `<small>${escapeHTML(`${T('Alarm')}: ${T(alarmShort.disarmed).toLowerCase()}`)}</small>` : '';
-    const securityBody = `<span class="value">${escapeHTML(securityValue)}</span><small>${escapeHTML(securityNote)}</small>${alarmNote}${lockNote}${missingNote}`;
+    // coś otwarte albo alarm: zamiast ogólnego „Ochrona” liczba otwartych, a karta wyraźnie podświetlona
+    const openCount = new Set([...open,...unlocked.filter(r=>r.domain !== 'lock')]).size, unlockedLocks = unlocked.filter(r=>r.domain === 'lock').length;
+    const secTone = urgent.length ? 'alarm' : openCount || unlockedLocks ? 'open' : '';
+    const shownValue = urgent.length ? securityValue : openCount ? plN(openCount,'otwarte','otwarte','otwartych') : unlockedLocks ? T('Odryglowane') : securityValue;
+    const securityBody = `<span class="value">${escapeHTML(shownValue)}</span><small>${escapeHTML(securityNote)}</small>${alarmNote}${lockNote}${missingNote}`;
 
     const shadesOpen = cs ? cs.list.filter(r=>r.state !== 'closed').length : 0;
     const coversBody = cs ? `<span class="value">${escapeHTML(cs.text.split(' · ').slice(1).join(' · ') || '—')}</span><small>${escapeHTML(T('{x} z {n}',{x:plN(shadesOpen,'otwarta','otwarte','otwartych'),n:cs.list.length}))}</small>
@@ -3610,7 +3622,7 @@ class AuraDomu extends HTMLElement {
       lights:this.card('lights',lightsOn.length > 0,lightsBody,drawing('light'),true),
       climate:this.card('climate',heating,houseT.mode === 'thermostat' ? this.climateBody(climateRow) : this.houseTempBody(houseT),'',true),
       energy:this.card('energy',available(energy) || flowHome != null,energyBody,'',true),
-      security:this.card('security',urgent.length > 0 || open.length > 0 || missing.length > 0 || openingsMissing > 0 || entrancesMissing || unlocked.length > 0,securityBody,drawing('shield'),true),
+      security:this.card('security',urgent.length > 0 || open.length > 0 || missing.length > 0 || openingsMissing > 0 || entrancesMissing || unlocked.length > 0,securityBody,drawing('shield'),true,secTone),
       covers:cs ? this.card('covers',shadesOpen > 0,coversBody,drawing('blinds'),true) : '',
       bins:binsVisible && overviewKeys.includes('bins') ? this.binHomeCard(binNext) : '',
       calendar:this.tabVisible('calendar') && overviewKeys.includes('calendar') ? this.calHomeCard() : '',
@@ -3641,9 +3653,9 @@ class AuraDomu extends HTMLElement {
     return this.displayText(row.alias || this.nameMap.get(row.id) || row.entityName || row.name);
   }
 
-  card(group,active,body,artwork,clickable) {
+  card(group,active,body,artwork,clickable,tone = '') {
     const {glyph} = groups[group], label = T(groups[group].label);
-    return `<article class="tile card${active ? ' active' : ''}"${clickable ? ` data-card="${group}"` : ''}><span class="label">${icon(glyph)}${label}</span><button class="arrow" data-group="${group}" aria-label="${T('Pokaż')}: ${label}">${icon('arrow')}</button><div class="card-body">${body}</div>${artwork}</article>`;
+    return `<article class="tile card${active ? ' active' : ''}"${clickable ? ` data-card="${group}"` : ''}${tone ? ` data-tone="${tone}"` : ''}><span class="label">${icon(glyph)}${label}</span><button class="arrow" data-group="${group}" aria-label="${T('Pokaż')}: ${label}">${icon('arrow')}</button><div class="card-body">${body}</div>${artwork}</article>`;
   }
 
   climateBody(row) {

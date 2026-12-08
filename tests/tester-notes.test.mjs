@@ -43,7 +43,10 @@ test('Dom: kafelek Ochrona pokazuje „Zaryglowane”, gdy alarm rozbrojony, a z
   const tile = lock => { const c = cardWith(makeHass({entities:ents(lock)}), {security_page:{alarm:'alarm_control_panel.home', locks:['lock.front','cover.garage']}}); return c.overview(c.getModel().rows, c.getModel().rooms); };
   assert.match(tile('locked'), /<span class="value">Zaryglowane<\/span>/);
   assert.match(tile('locked'), /Alarm: rozbrojony/);
-  assert.match(tile('unlocked'), /<span class="value">Rozbrojony<\/span>/);
+  // odryglowany zamek: karta mówi to wprost i jest podświetlona
+  assert.match(tile('unlocked'), /<span class="value">Odryglowane<\/span>/);
+  assert.match(tile('unlocked'), /data-card="security" data-tone="open"/);
+  assert.doesNotMatch(tile('locked'), /data-tone=/);
 });
 
 test('stan domu: słabe baterie i czujniki bez odczytu (bez telefonów)', () => {
