@@ -221,6 +221,11 @@ button.tile:active,.tile:has(> .room-hit:active){transform:scale(.982)}
 /* karta z alarmem albo czymś otwartym: kolor ostrzeżenia, poświata i pulsująca kropka przy nazwie */
 .tile.card[data-tone]{--tone:var(--warn);border-color:color-mix(in srgb,var(--tone) 60%,transparent);background:radial-gradient(120% 90% at 0% 0%,color-mix(in srgb,var(--tone) 22%,transparent),transparent 62%),var(--convex);box-shadow:0 0 0 1px color-mix(in srgb,var(--tone) 35%,transparent),0 10px 34px -10px color-mix(in srgb,var(--tone) 55%,transparent),var(--raised-sm,var(--raised-xs))}
 .tile.card[data-tone=alarm]{--tone:var(--hot)}
+.entity[data-open=true]{--tone:var(--warn);border-color:color-mix(in srgb,var(--tone) 65%,transparent);background:radial-gradient(130% 120% at 0% 0%,color-mix(in srgb,var(--tone) 26%,transparent),transparent 65%),var(--convex);box-shadow:0 0 0 1px color-mix(in srgb,var(--tone) 40%,transparent),0 8px 26px -10px color-mix(in srgb,var(--tone) 60%,transparent),var(--raised-xs)}
+.entity[data-open=true] .entity-icon{color:var(--tone);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tone) 55%,transparent)}
+.entity[data-open=true] .entity-state{color:var(--tone);font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.entity[data-open=true] .entity-state::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--tone)}
+@media (prefers-reduced-motion:no-preference){.entity[data-open=true] .entity-state::before{animation:tone-pulse 1.8s ease-out infinite}}
 .tile.card[data-tone] .value{color:var(--tone)}
 .tile.card[data-tone] .label svg,.tile.card[data-tone] .tile-art{color:var(--tone);opacity:1}
 .tile.card[data-tone] .label::after{content:'';width:8px;height:8px;margin-left:2px;border-radius:50%;background:var(--tone);box-shadow:0 0 0 0 color-mix(in srgb,var(--tone) 70%,transparent)}
@@ -4043,7 +4048,9 @@ class AuraDomu extends HTMLElement {
     const warn = item.warn ?? (!available(row) || (row.domain === 'binary_sensor' && row.state === 'on' && (criticalClasses.has(row.attrs.device_class) || row.attrs.device_class === 'problem')));
     const glyph = item.glyph || (item.type && sensorGlyph[item.type]) || glyphFor[row.domain];
     const off = !available(row);
-    return `<article class="entity${dimmable ? ' has-dim' : ''}" data-on="${isOn}" data-warn="${Boolean(warn) && !off}" data-off="${off}"><button class="entity-main" data-act="details" data-id="${id}" title="${id}">
+    // otwarte okno albo drzwi: wyraźne podświetlenie, żeby nie zginęło wśród zamkniętych
+    const opened = ['window','door','opening','garage_door'].includes(item.type || row.attrs.device_class) && row.domain === 'binary_sensor' && row.state === 'on';
+    return `<article class="entity${dimmable ? ' has-dim' : ''}" data-on="${isOn}" data-warn="${Boolean(warn) && !off}" data-off="${off}"${opened ? ' data-open="true"' : ''}><button class="entity-main" data-act="details" data-id="${id}" title="${id}">
       <span class="entity-icon">${icon(glyph)}</span><span class="entity-text"><span class="entity-name">${label}</span><span class="entity-state">${escapeHTML(item.state || this.stateText(row))}</span></span></button>
       ${extra}${canToggle ? `<button class="toggle" data-act="toggle" data-id="${id}" aria-label="${T('Zasilanie')} · ${label}" aria-pressed="${row.state === 'on'}" ${this.pending.has(row.id) ? 'disabled' : ''}>${icon('power')}</button>` : ''}
       ${dimmable ? `<input class="dim" type="range" min="1" max="100" value="${Math.round(row.attrs.brightness / 2.55)}" data-id="${id}" aria-label="${T('Jasność')} · ${label}">` : ''}</article>`;
